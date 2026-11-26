@@ -7,7 +7,7 @@
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family:handleDiscountEnter 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f0f2f5;
             margin: 0;
             padding: 15px;
@@ -585,25 +585,63 @@
         }
 
         @media print {
-            @page { size: A4; margin: 0; }
-            body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-            body * { visibility: hidden; }
-            #billPrintModal, #billPrintModal * { visibility: visible; }
+            @page {
+                size: A4;
+                margin: 0;
+            }
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+            body > *:not(#billPrintModal) {
+                display: none !important;
+            }
             #billPrintModal {
-                position: fixed !important; left: 0 !important; top: 0 !important;
-                width: 21cm !important; height: 29.7cm !important;
-                background: #fff !important; display: block !important; padding: 0 !important; margin: 0 !important;
+                position: static !important;
+                width: 21cm !important;
+                height: auto !important;
+                background: #fff !important;
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
             }
             .bill-modal-box {
-                box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important;
-                max-width: none !important; max-height: none !important; overflow: visible !important; display: block !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 21cm !important;
+                max-width: none !important;
+                max-height: none !important;
+                overflow: visible !important;
+                display: block !important;
             }
-            .bill-preview-wrapper { border: none !important; margin: 0 !important; overflow: visible !important; }
+            .bill-preview-wrapper {
+                border: none !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                width: 21cm !important;
+            }
             #printableBillArea {
-                width: 21cm !important; height: 29.7cm !important; min-height: 29.7cm !important;
-                padding: 3.5cm 1.2cm 1.2cm 1.2cm !important; box-sizing: border-box !important; page-break-after: avoid;
+                width: 21cm !important;
+                height: auto !important;
+                min-height: auto !important;
+                padding: 3.5cm 1.2cm 1.2cm 1.2cm !important;
+                box-sizing: border-box !important;
+                display: block !important;
+                position: static !important;
             }
-            .no-print { display: none !important; }
+            .bill-table thead {
+                display: table-header-group;
+            }
+            .bill-table tr {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .no-print {
+                display: none !important;
+            }
         }
     </style>
 </head>
@@ -1072,7 +1110,54 @@
                 }
             } catch (e) {}
         }
-
+        function playCartAddSound() {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                [587.33, 880].forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+                    gain.gain.setValueAtTime(0.25, now + idx * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.14);
+                    osc.start(now + idx * 0.06);
+                    osc.stop(now + idx * 0.06 + 0.14);
+                });
+            } catch (e) {}
+        }
+        function playCartAddSound() {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                [587.33, 880].forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+                    gain.gain.setValueAtTime(0.25, now + idx * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.14);
+                    osc.start(now + idx * 0.06);
+                    osc.stop(now + idx * 0.06 + 0.14);
+                });
+            } catch (e) {}
+        }
         function setBgSyncStatus(text, show = true) {
             const el = document.getElementById('bgSyncIndicator');
             if (!el) return;
@@ -1506,7 +1591,12 @@
         }
 
         function handleDiscountEnter(e) {
-            if (e.key === 'Enter') { e.preventDefault(); addProductToCart(); }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                document.getElementById('inDiscount').blur();
+                setTimeout(() => addProductToCart(), 10);
+            }
         }
 
         function getInputQty() {
@@ -1530,6 +1620,41 @@
             if (!item) return showCenterAlert("PLEASE SELECT AN ITEM!", "inItem");
             if (rate <= 0) return showCenterAlert("PLEASE ENTER SALE RATE!", "inRate");
 
+            const existingIndex = cartItems.findIndex(p =>
+                p.barcode === barcode &&
+                p.rate === rate
+            );
+
+            if (existingIndex !== -1) {
+                const existingProd = cartItems[existingIndex];
+                const isSameDisc = String(existingProd.discDisplay) === String(discDisplay);
+
+                let confirmMsg = `THIS PRODUCT (${existingProd.item}) IS ALREADY IN CART!\n\nCURRENT QTY: ${existingProd.qty}`;
+                if (!isSameDisc) {
+                    confirmMsg += `\nEXISTING DISCOUNT: ${existingProd.discDisplay}  |  NEW DISCOUNT: ${discDisplay}`;
+                }
+                confirmMsg += `\n\nADD ${qty} MORE TO EXISTING QUANTITY?`;
+
+                const confirmed = await showCenterConfirm(confirmMsg);
+
+                if (!confirmed) {
+                    resetTopInputs();
+                    return;
+                }
+
+                existingProd.qty = parseFloat((existingProd.qty + qty).toFixed(4));
+                existingProd.discPercent = discPercent;
+                existingProd.discDisplay = discDisplay;
+                existingProd.gross = existingProd.rate * existingProd.qty;
+                existingProd.discAmt = (existingProd.gross * existingProd.discPercent) / 100;
+                existingProd.netAmt = existingProd.gross - existingProd.discAmt;
+
+                playCartAddSound();
+                renderCart();
+                resetTopInputs();
+                return;
+            }
+
             const grossVal = rate * qty;
             const discAmt = (grossVal * discPercent) / 100;
             const netAmt = grossVal - discAmt;
@@ -1539,6 +1664,7 @@
                 discPercent, discDisplay, discAmt, netAmt
             });
 
+            playCartAddSound();
             renderCart();
             resetTopInputs();
         }
@@ -1674,8 +1800,9 @@
                 if (!confirmed) return;
             }
             cartItems = [];
-            resetTopInputs();
+            playCartAddSound();
             renderCart();
+            resetTopInputs();
         }
 
         async function createAndSaveBill() {
@@ -2228,24 +2355,24 @@
                     <button type="button" id="modalNoBtn" class="modal-btn-cancel">NO</button>
                 `;
                 modal.style.display = 'flex';
-                if (isDanger) {
+                    if (isDanger) {
                     document.getElementById('modalNoBtn').focus();
                 } else {
-                    document.getElementById('modalYesBtn').focus();
+                    setTimeout(() => document.getElementById('modalYesBtn').focus(), 120);
                 }
-
                 const cleanup = (result) => {
                     modal.style.display = 'none';
                     document.removeEventListener('keydown', keyHandler);
                     resolve(result);
                 };
                 const keyHandler = (e) => {
+                    if (e.repeat) return;
                     if (e.key === 'Enter' && !isDanger) { e.preventDefault(); cleanup(true); }
                     else if (e.key === 'Escape') { e.preventDefault(); cleanup(false); }
                 };
                 document.getElementById('modalYesBtn').onclick = () => cleanup(true);
                 document.getElementById('modalNoBtn').onclick = () => cleanup(false);
-                document.addEventListener('keydown', keyHandler);
+                setTimeout(() => document.addEventListener('keydown', keyHandler), 120);
             });
         }
 
