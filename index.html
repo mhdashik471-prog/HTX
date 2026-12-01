@@ -1,2359 +1,2262 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ashik's Wallet - Personal Finance & Ledger</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-  :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --primary: #0f172a;
-    --income: #16a34a;
-    --expense: #dc2626;
-    --transfer: #d97706;
-    --loan: #7c3aed;
-    --accent: #2563eb;
-    --border: #e2e8f0;
-  }
-  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  body {
-    background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
-    margin: 0;
-    padding: 16px;
-    color: #1e293b;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    transition: background 0.3s ease;
-  }
-  body.dashboard-bg {
-    background-color: #0f172a;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.52), rgba(15, 23, 42, 0.65)), url('https://lh3.googleusercontent.com/d/10QBr91JzDrFQoTJFW09waSl9d0Ffemd1');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-  }
-  .container {
-    width: 100%;
-    max-width: 840px;
-    margin: 0 auto;
-    animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTX_SALES</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 15px;
+            color: #333;
+            text-transform: uppercase;
+        }
+        .header-bar {
+            background-color: #0b5394;
+            color: white;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px 4px 0 0;
+            max-width: 1350px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .header-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sync-pill {
+            font-size: 10px;
+            background: #137333;
+            color: #fff;
+            padding: 3px 9px;
+            border-radius: 12px;
+            display: none;
+            animation: pulse 1.2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .hdr-btn {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .hdr-btn:hover { background-color: rgba(255, 255, 255, 0.3); }
+        .hdr-btn-sync { background-color: #fbbc04; color: #000; border: none; display: none; }
+        .hdr-btn-logout { background-color: #dc3545; border: none; }
+        .hdr-btn-logout:hover { background-color: #b02a37; }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes avatarGlow {
-    0%, 100% { box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25); }
-    50% { box-shadow: 0 4px 22px rgba(37, 99, 235, 0.48); }
-  }
-  @keyframes gentleFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-  }
-  @keyframes toastIn {
-    from { opacity: 0; transform: translateY(-20px) scale(0.95); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes toastOut {
-    from { opacity: 1; transform: translateY(0) scale(1); }
-    to { opacity: 0; transform: translateY(-16px) scale(0.95); }
-  }
+        .main-wrapper {
+            max-width: 1350px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 15px;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .section-card {
+            border: 1px solid #d0d7de;
+            border-radius: 4px;
+            margin-bottom: 18px;
+            background: #fff;
+        }
+        .section-header {
+            background-color: #e6f4ea;
+            color: #137333;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-bottom: 1px solid #ceead6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .add-product-body {
+            padding: 15px;
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+        @media (max-width: 992px) {
+            .add-product-body { grid-template-columns: 1fr 1fr; }
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .field-group label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 13px;
+            text-transform: uppercase;
+            background-color: #fff;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #137333;
+            background-color: #f6fbf7;
+        }
+        .barcode-input {
+            border: 2px solid #9aa0a6;
+            font-weight: bold;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+.barcode-not-found {
+    border-color: #dc3545 !important;
+    background-color: #fff5f5 !important;
+    color: #b02a37 !important;
+}
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        .item-dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #137333;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            display: none;
+        }
+        .item-option {
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .item-option:hover, .item-option.highlighted {
+            background-color: #e6f4ea;
+            color: #137333;
+        }
+        .barcode-sub-info {
+            font-size: 10px;
+            color: #666;
+            font-weight: normal;
+        }
+        .item-option.highlighted .barcode-sub-info { color: #137333; }
+        .btn-add {
+            background-color: #137333;
+            color: white;
+            border: none;
+            padding: 9px 22px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            height: 36px;
+        }
+        .btn-add:hover { background-color: #0d5224; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e0e0e0;
+            border-right: 1px solid #f0f0f0;
+            text-align: center;
+            font-size: 12px;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: #333;
+            font-weight: bold;
+            border-bottom: 2px solid #d0d7de;
+        }
+        .editable-cart-amt, .editable-cart-qty, .editable-cart-rate, .editable-cart-disc {
+            width: 85px;
+            text-align: center;
+            font-weight: bold;
+            padding: 5px;
+        }
+        .editable-cart-amt { color: #137333; width: 95px; }
+        .btn-del {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .btn-del:hover { background-color: #b02a37; }
+        .btn-reprint-sm {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .btn-reprint-sm:hover { background-color: #1557b0; }
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            padding: 15px;
+        }
+        @media (max-width: 768px) {
+            .bottom-grid { grid-template-columns: 1fr; }
+        }
+        .payment-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+        .two-col-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .summary-table {
+            width: 100%;
+            border: 1px solid #d0d7de;
+            border-collapse: collapse;
+        }
+        .summary-table td {
+            padding: 11px 12px;
+            border: 1px solid #d0d7de;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .summary-label {
+            text-align: left;
+            background-color: #f8f9fa;
+            color: #444;
+            width: 60%;
+        }
+        .summary-val {
+            text-align: right;
+            color: #111;
+            width: 40%;
+        }
+        .invoice-row td {
+            background-color: #e6f4ea;
+            color: #137333;
+            font-size: 15px;
+        }
+        .action-footer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px 0 5px 0;
+        }
+        .btn-create {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 11px 35px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-create:hover { background-color: #1557b0; }
+        .btn-create:disabled { background-color: #8ab4f8; cursor: not-allowed; }
+        .btn-clear {
+            background-color: #e0e0e0;
+            color: #333;
+            border: none;
+            padding: 11px 28px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-clear:hover { background-color: #ccc; }
 
-  /* Toast Notification System */
-  .toast-container {
-    position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 10000;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    pointer-events: none;
-  }
-  .toast {
-    padding: 11px 18px;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #fff;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
-    backdrop-filter: blur(8px);
-    animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-  .toast.success { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); }
-  .toast.error { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); }
-  .toast.info { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); }
+        /* LOGIN SCREEN OVERLAY */
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        .login-card {
+            background: #fff;
+            width: 360px;
+            max-width: 92%;
+            border-radius: 8px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            border: 1px solid #d0d7de;
+        }
+        .login-header {
+            background-color: #0b5394;
+            color: white;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .login-body {
+            padding: 22px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .login-body input { text-transform: none; }
+        .password-wrapper { position: relative; display: flex; align-items: center; }
+        .password-wrapper input { padding-right: 38px; }
+        .eye-btn {
+            position: absolute; right: 8px;
+            background: transparent; border: none; cursor: pointer; padding: 4px;
+            display: flex; align-items: center; justify-content: center; color: #555;
+        }
+        .forgot-link-wrap { text-align: right; margin-top: -6px; }
+        .forgot-link {
+            background: none; border: none; color: #1a73e8;
+            font-size: 11px; font-weight: bold; cursor: pointer; padding: 0;
+        }
+        .login-error {
+            color: #dc3545; font-size: 12px; font-weight: bold;
+            text-align: center; display: none;
+        }
+        .btn-login {
+            background-color: #137333; color: white; border: none;
+            padding: 11px; border-radius: 4px; font-weight: bold; font-size: 14px; cursor: pointer;
+        }
+        .btn-login:disabled { background-color: #81c995; cursor: not-allowed; }
 
-  .loading-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(3px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-  }
-  .loader-box {
-    background: #ffffff;
-    padding: 24px 34px;
-    border-radius: 16px;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-  .spinner {
-    width: 38px;
-    height: 38px;
-    border: 4px solid #e2e8f0;
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.75s linear infinite;
-  }
-  .loader-text { font-size: 13px; font-weight: 700; color: #0f172a; letter-spacing: 0.3px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+        }
+        .modal-box {
+            background: #fff;
+            padding: 25px 30px;
+            border-radius: 8px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            min-width: 320px;
+            max-width: 92%;
+        }
+        .feature-modal-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+            width: 820px;
+            max-width: 96vw;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .feature-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #d0d7de;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #0b5394;
+        }
+        .existing-stock-box {
+            background: #f8f9fa;
+            border: 1px solid #d0d7de;
+            border-radius: 4px;
+            max-height: 155px;
+            overflow-y: auto;
+            display: none;
+            font-size: 11px;
+        }
+        .existing-stock-title {
+            background: #e8f0fe;
+            color: #0b5394;
+            padding: 5px 10px;
+            font-weight: bold;
+            border-bottom: 1px solid #d0d7de;
+            position: sticky;
+            top: 0;
+        }
+        .existing-stock-row {
+            padding: 6px 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .existing-stock-row:hover {
+            background: #e6f4ea;
+            color: #137333;
+        }
+        .report-date-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+        @media (max-width: 600px) {
+            .report-date-bar { grid-template-columns: 1fr; }
+        }
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        @media (max-width: 600px) {
+            .report-grid { grid-template-columns: 1fr 1fr; }
+        }
+        .report-card {
+            background: #f8f9fa;
+            border: 1px solid #d0d7de;
+            padding: 12px 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .report-card h4 { margin: 0 0 6px 0; font-size: 10px; color: #555; }
+        .report-card div { font-size: 16px; font-weight: bold; color: #137333; }
 
-  .login-wrapper {
-    width: 100%;
-    min-height: 90vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .login-card {
-    background: #ffffff;
-    width: 100%;
-    max-width: 385px;
-    padding: 34px 28px;
-    border-radius: 20px;
-    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
-    border: 1px solid var(--border);
-    text-align: center;
-    animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-  .profile-avatar {
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--accent);
-    margin: 0 auto 14px;
-    display: block;
-    animation: avatarGlow 3s ease-in-out infinite;
-  }
-  .greeting-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: #eff6ff;
-    color: #1d4ed8;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 20px;
-    margin-bottom: 8px;
-    letter-spacing: 0.3px;
-    animation: gentleFloat 3s ease-in-out infinite;
-  }
-  .login-title {
-    font-size: 22px;
-    font-weight: 800;
-    background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin: 0 0 5px;
-  }
-  .login-sub { font-size: 12px; color: #64748b; margin-bottom: 22px; font-weight: 500; }
-  .login-group { text-align: left; margin-bottom: 14px; }
-  .password-wrapper { position: relative; }
-  .password-wrapper input { padding-right: 38px; }
-  .eye-btn {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #64748b;
-  }
-  .eye-btn:hover { color: #0f172a; }
-  .login-error { color: #dc2626; font-size: 12px; font-weight: 600; margin-bottom: 12px; min-height: 16px; }
+        .modal-msg {
+            font-size: 14px; font-weight: bold; color: #222;
+            margin-bottom: 20px; line-height: 1.5;
+        }
+        .modal-btns { display: flex; justify-content: center; gap: 12px; margin-top: 15px; }
+        .modal-btn-ok {
+            background-color: #1a73e8; color: #fff; border: none;
+            padding: 9px 26px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
+        .modal-btn-danger {
+            background-color: #dc3545; color: #fff; border: none;
+            padding: 9px 26px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
+        .modal-btn-danger:hover { background-color: #b02a37; }
+        .modal-btn-cancel {
+            background-color: #e0e0e0; color: #333; border: none;
+            padding: 9px 22px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3; border-top: 4px solid #1a73e8;
+            border-radius: 50%; width: 36px; height: 36px;
+            animation: spin 0.8s linear infinite; margin: 0 auto 14px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-  .top-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    padding: 10px 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-  }
-  .user-chip { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: #0f172a; }
-  .user-chip img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
-  .header-actions { display: flex; align-items: center; gap: 8px; }
-  .icon-pill-btn {
-    background: #f1f5f9;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.2s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .icon-pill-btn:hover { background: #e2e8f0; transform: translateY(-1px); }
-  .logout-btn { background: #fee2e2; color: #dc2626; border: none; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
-  .logout-btn:hover { background: #fecaca; transform: translateY(-1px); }
+        /* BILL PRINT & DOWNLOAD MODAL */
+        .bill-modal-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+            max-width: 96vw;
+            max-height: 92vh;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .bill-preview-wrapper {
+            border: 1px dashed #999;
+            background: #fff;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+        #printableBillArea {
+            width: 21cm;
+            min-height: 29.7cm;
+            padding: 3.5cm 1.2cm 1.2cm 1.2cm;
+            background: #fff;
+            color: #000;
+            font-family: 'Times New Roman', Times, serif;
+            text-transform: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            box-sizing: border-box;
+        }
+        .bill-main-title {
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #000;
+        }
+        .bill-header-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1.6fr 1fr 1fr;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            align-items: center;
+        }
+        .bill-cust-extra {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            display: flex;
+            gap: 20px;
+        }
+        .bill-sub-shop {
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+        .bill-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        .bill-table th {
+            border-top: 1px solid #000; border-bottom: 1px solid #000;
+            border-left: none; border-right: none; background: transparent;
+            padding: 6px 6px; font-size: 13px; font-weight: bold; color: #000;
+        }
+        .bill-table td {
+            border: none; padding: 6px 6px; font-size: 13px;
+            font-weight: bold; color: #000; vertical-align: top;
+        }
+        .bill-totals-row td {
+            border-top: 1px solid #000; padding-top: 8px; padding-bottom: 4px;
+            font-size: 13px; font-weight: bold;
+        }
+        .bill-exchange-note {
+            text-align: center; font-size: 13px; font-weight: bold;
+            margin-top: 4px; padding-bottom: 8px; border-bottom: 1px solid #000;
+        }
+        .bill-words-row {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 14px; font-weight: bold; padding-top: 8px; margin-bottom: 6px;
+        }
+        .bill-saved-row { font-size: 13px; font-weight: bold; margin-bottom: 14px; }
+        .bill-thankyou-row { text-align: right; padding-right: 1.5cm; font-size: 13px; font-weight: bold; }
+        .btn-print-bill {
+            background-color: #137333; color: #fff; border: none;
+            padding: 10px 24px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
+        .btn-download-bill {
+            background-color: #1a73e8; color: #fff; border: none;
+            padding: 10px 24px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
 
-  .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 10px; }
-  .b-card {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    padding: 16px 14px;
-    border-radius: 14px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
-    text-align: center;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
-    animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    cursor: pointer;
-  }
-  .b-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18); }
-  .b-card.total {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-  .b-label { font-size: 11px; opacity: 0.85; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; }
-  .b-val { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-
-  .spend-pills-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .spend-pill {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(10px);
-    padding: 9px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: #334155;
-    transition: background 0.3s ease, color 0.3s ease;
-  }
-  .spend-pill-val {
-    color: var(--expense);
-    font-weight: 800;
-    font-size: 13px;
-  }
-
-  .card {
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(10px);
-    padding: 20px;
-    border-radius: 16px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
-    margin-bottom: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    transition: background 0.3s ease, border-color 0.3s ease;
-  }
-  .section-title { font-size: 16px; font-weight: 800; margin-bottom: 14px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
-
-  .master-more-btn {
-    width: 100%;
-    padding: 14px 18px;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 14px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
-    margin-bottom: 16px;
-    transition: all 0.2s ease;
-  }
-  .master-more-btn:hover {
-    background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
-    transform: translateY(-1px);
-  }
-  .master-badge {
-    background: rgba(255, 255, 255, 0.16);
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-  }
-
-  #moreContent:not(.hidden) {
-    animation: fadeUp 0.35s ease forwards;
-  }
-
-  .mom-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .mom-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 10px;
-    text-align: center;
-  }
-  .mom-lbl { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; }
-  .mom-val { font-size: 15px; font-weight: 800; color: #0f172a; margin-top: 3px; }
-  .mom-diff { font-size: 11px; font-weight: 700; margin-top: 2px; }
-
-  .type-toggle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-  .type-btn { padding: 11px 6px; border: 2px solid var(--border); background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.15s; color: #1e293b; }
-  .type-btn.active.inc { border-color: var(--income); background: #dcfce7; color: var(--income); }
-  .type-btn.active.exp { border-color: var(--expense); background: #fee2e2; color: var(--expense); }
-  .type-btn.active.trn { border-color: var(--transfer); background: #fef3c7; color: var(--transfer); }
-  .type-btn.active.lon { border-color: var(--loan); background: #ede9fe; color: var(--loan); }
-
-  .entry-row { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 10px; position: relative; }
-  .entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
-  .remove-row-btn { background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .remove-row-btn:hover { background: #fecaca; }
-
-  label { display: block; font-size: 10px; font-weight: 700; margin-bottom: 4px; color: #475569; text-transform: uppercase; letter-spacing: 0.3px; }
-  input, select { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; background: #fff; color: #0f172a; transition: border-color 0.15s; }
-  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
-  input[type="file"] { padding: 6px 8px; font-size: 12px; background: #fff; }
-  
-  .grid-top { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin-bottom: 8px; }
-  .grid-bottom { display: grid; grid-template-columns: 1.4fr 1fr 1.4fr; gap: 10px; }
-  .bill-upload-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
-  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-
-  .action-bar { display: flex; gap: 10px; margin-top: 10px; }
-  .add-row-btn { padding: 12px 14px; background: #e2e8f0; color: #1e293b; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.15s; }
-  .add-row-btn:hover { background: #cbd5e1; }
-  .add-row-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .submit-btn { flex: 1; padding: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); transition: 0.15s; }
-  .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
-  .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
-
-  .loan-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .lt-box { padding: 12px; border-radius: 10px; text-align: center; border: 1px solid var(--border); }
-  .lt-box.rec { background: #f0fdf4; border-color: #bbf7d0; }
-  .lt-box.pay { background: #fef2f2; border-color: #fecaca; }
-  .lt-lbl { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
-  .lt-amt { font-size: 17px; font-weight: 800; margin-top: 2px; }
-
-  .person-list { display: flex; flex-direction: column; gap: 8px; }
-  .person-item { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 11px 14px; border-radius: 10px; border: 1px solid #e2e8f0; }
-  .p-name { font-weight: 700; font-size: 14px; color: #0f172a; cursor: pointer; text-decoration: underline dotted #94a3b8; }
-  .p-name:hover { color: var(--accent); }
-  .p-status { font-size: 11px; font-weight: 600; }
-  .p-right { display: flex; align-items: center; gap: 10px; }
-  .settle-btn { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; padding: 6px 11px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
-  .settle-btn:hover { background: #ddd6fe; }
-
-  .print-btn { background: #0f172a; color: #fff; border: none; padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-  .print-btn:hover { background: #1e293b; }
-
-  .search-box { margin-bottom: 10px; position: relative; }
-  .search-box input { padding-left: 36px; background: #f8fafc; padding-top: 10px; padding-bottom: 10px; }
-  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #64748b; }
-
-  .filter-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #f8fafc; padding: 11px; border-radius: 10px; margin: 12px 0; border: 1px solid var(--border); text-align: center; }
-  .fs-label { font-size: 11px; color: #64748b; font-weight: 600; }
-  .fs-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
-  .btn-small { padding: 6px 11px; font-size: 12px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 600; color: #334155; }
-  .btn-small:hover { background: #f1f5f9; }
-
-  .tx-list { max-height: 480px; overflow-y: auto; }
-  .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 8px; border-bottom: 1px solid #f1f5f9; gap: 10px; transition: background 0.15s; border-radius: 8px; }
-  .tx-item:hover { background: #f8fafc; }
-  .tx-item:last-child { border-bottom: none; }
-  .tx-left { display: flex; flex-direction: column; gap: 3px; flex: 1; }
-  .tx-source { font-weight: 700; font-size: 14px; color: #0f172a; }
-  .tx-meta { font-size: 12px; color: #64748b; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .tx-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  .tx-amt { font-weight: 800; font-size: 15px; text-align: right; white-space: nowrap; margin-right: 4px; }
-  .inc-text { color: var(--income); }
-  .exp-text { color: var(--expense); }
-  .trn-text { color: var(--transfer); }
-  .lon-text { color: var(--loan); }
-  .badge { background: #e2e8f0; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; color: #334155; margin-left: 4px; }
-  .food-badge { background: #ffedd5; color: #c2410c; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; margin-left: 4px; }
-  .loan-badge { background: #ede9fe; color: #6d28d9; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; margin-left: 4px; }
-  .bill-link-btn { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
-  .bill-link-btn:hover { background: #dcfce7; }
-
-  .edit-btn { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.15s; white-space: nowrap; }
-  .edit-btn:hover { background: #dbeafe; }
-
-  .del-btn { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.15s; white-space: nowrap; }
-  .del-btn:hover { background: #ffe4e6; }
-  .del-btn.confirm { background: #dc2626; color: #fff; border-color: #dc2626; }
-  .del-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 999;
-  }
-  .modal-box {
-    background: #ffffff;
-    width: 100%;
-    max-width: 500px;
-    border-radius: 16px;
-    padding: 22px;
-    box-shadow: 0 20px 35px rgba(0,0,0,0.22);
-    border: 1px solid var(--border);
-    max-height: 92vh;
-    overflow-y: auto;
-    animation: fadeUp 0.25s ease forwards;
-  }
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #f1f5f9;
-  }
-  .modal-header h3 { margin: 0; font-size: 16px; color: #0f172a; }
-  .close-modal { background: none; border: none; font-size: 22px; color: #64748b; cursor: pointer; font-weight: 700; }
-  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-  .modal-group { margin-bottom: 10px; }
-  .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
-  .cancel-btn { flex: 1; padding: 11px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .cancel-btn:hover { background: #e2e8f0; }
-
-  /* DARK GLASS THEME */
-  body.dark-theme {
-    background: linear-gradient(135deg, #020617 0%, #0f172a 100%);
-    color: #f1f5f9;
-  }
-  body.dark-theme.dashboard-bg {
-    background-image: linear-gradient(rgba(2, 6, 23, 0.78), rgba(2, 6, 23, 0.88)), url('https://lh3.googleusercontent.com/d/10QBr91JzDrFQoTJFW09waSl9d0Ffemd1');
-  }
-  body.dark-theme .top-header,
-  body.dark-theme .b-card:not(.total),
-  body.dark-theme .spend-pill,
-  body.dark-theme .card,
-  body.dark-theme .login-card,
-  body.dark-theme .modal-box,
-  body.dark-theme .loader-box {
-    background: rgba(15, 23, 42, 0.88);
-    border-color: rgba(148, 163, 184, 0.22);
-    color: #f1f5f9;
-  }
-  body.dark-theme .user-chip,
-  body.dark-theme .section-title,
-  body.dark-theme .tx-source,
-  body.dark-theme .p-name,
-  body.dark-theme .mom-val,
-  body.dark-theme .modal-header h3,
-  body.dark-theme .loader-text,
-  body.dark-theme .spend-pill {
-    color: #f8fafc;
-  }
-  body.dark-theme .icon-pill-btn {
-    background: rgba(30, 41, 59, 0.9);
-    color: #f8fafc;
-    border-color: rgba(148, 163, 184, 0.3);
-  }
-  body.dark-theme .icon-pill-btn:hover { background: rgba(51, 65, 85, 0.9); }
-  body.dark-theme .entry-row,
-  body.dark-theme .mom-box,
-  body.dark-theme .filter-summary,
-  body.dark-theme .person-item,
-  body.dark-theme .search-box input {
-    background: rgba(30, 41, 59, 0.72);
-    border-color: rgba(148, 163, 184, 0.25);
-    color: #f1f5f9;
-  }
-  body.dark-theme input,
-  body.dark-theme select {
-    background: rgba(15, 23, 42, 0.92);
-    border-color: rgba(148, 163, 184, 0.32);
-    color: #f8fafc;
-  }
-  body.dark-theme label,
-  body.dark-theme .entry-header,
-  body.dark-theme .tx-meta,
-  body.dark-theme .fs-label,
-  body.dark-theme .mom-lbl {
-    color: #94a3b8;
-  }
-  body.dark-theme .type-btn:not(.active) {
-    background: rgba(30, 41, 59, 0.8);
-    border-color: rgba(148, 163, 184, 0.25);
-    color: #cbd5e1;
-  }
-  body.dark-theme .tx-item { border-bottom-color: rgba(148, 163, 184, 0.14); }
-  body.dark-theme .tx-item:hover { background: rgba(30, 41, 59, 0.65); }
-  body.dark-theme .badge { background: rgba(51, 65, 85, 0.9); color: #e2e8f0; }
-  body.dark-theme .btn-small,
-  body.dark-theme .add-row-btn,
-  body.dark-theme .cancel-btn {
-    background: rgba(30, 41, 59, 0.9);
-    border-color: rgba(148, 163, 184, 0.3);
-    color: #e2e8f0;
-  }
-  body.dark-theme .lt-box.rec { background: rgba(20, 83, 45, 0.35); border-color: rgba(34, 197, 94, 0.35); }
-  body.dark-theme .lt-box.pay { background: rgba(127, 29, 29, 0.35); border-color: rgba(239, 68, 68, 0.35); }
-  body.dark-theme .lt-lbl { color: #cbd5e1; }
-
-  .hidden { display: none !important; }
-
-  #printArea { display: none; }
-
-  @media print {
-    body { background: #fff !important; background-image: none !important; color: #000 !important; padding: 0; margin: 0; display: block; }
-    #loginScreen, #appDashboard, #editModal, #billViewerModal, #loadingOverlay, #toastContainer { display: none !important; }
-    #printArea {
-      display: block !important;
-      width: 100%;
-      padding: 16px;
-      color: #000;
-    }
-    .p-header { text-align: center; margin-bottom: 18px; border-bottom: 2px solid #0f172a; padding-bottom: 10px; }
-    .p-header h2 { margin: 0 0 4px; font-size: 20px; }
-    .p-header p { margin: 0; font-size: 12px; color: #334155; }
-    .p-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px; }
-    .p-table th, .p-table td { border: 1px solid #334155; padding: 8px 10px; text-align: left; vertical-align: top; }
-    .p-table th { background: #f1f5f9 !important; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .p-num { text-align: right !important; font-weight: 700; white-space: nowrap; }
-    .p-breakdown { font-size: 11px; color: #334155; margin-bottom: 3px; word-break: break-word; }
-  }
-
-  @media (max-width: 580px) {
-    .grid-bottom { grid-template-columns: 1fr; }
-    .type-toggle { grid-template-columns: repeat(2, 1fr); }
-    .modal-grid { grid-template-columns: 1fr; }
-    .mom-summary-grid { grid-template-columns: 1fr; }
-    .spend-pills-row { grid-template-columns: 1fr; }
-  }
-</style>
+        @media print {
+            @page { size: A4; margin: 0; }
+            body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            body * { visibility: hidden; }
+            #billPrintModal, #billPrintModal * { visibility: visible; }
+            #billPrintModal {
+                position: fixed !important; left: 0 !important; top: 0 !important;
+                width: 21cm !important; height: 29.7cm !important;
+                background: #fff !important; display: block !important; padding: 0 !important; margin: 0 !important;
+            }
+            .bill-modal-box {
+                box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important;
+                max-width: none !important; max-height: none !important; overflow: visible !important; display: block !important;
+            }
+            .bill-preview-wrapper { border: none !important; margin: 0 !important; overflow: visible !important; }
+            #printableBillArea {
+                width: 21cm !important; height: 29.7cm !important; min-height: 29.7cm !important;
+                padding: 3.5cm 1.2cm 1.2cm 1.2cm !important; box-sizing: border-box !important; page-break-after: avoid;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
 </head>
 <body>
 
-<div class="toast-container" id="toastContainer"></div>
-
-<div class="loading-overlay" id="loadingOverlay">
-  <div class="loader-box">
-    <div class="spinner"></div>
-    <div class="loader-text" id="loadingText">⏳ Please wait</div>
-  </div>
-</div>
-
-<div class="login-wrapper" id="loginScreen">
-  <div class="login-card">
-    <img id="loginPhoto" class="profile-avatar" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik Profile">
-    <div class="greeting-badge" id="greetingBadge">☀️ Good Morning</div>
-    <h2 class="login-title">💼 Ashik's Wallet</h2>
-    <p class="login-sub">🔐 Personal Finance & Ledger</p>
-
-    <form id="loginForm">
-      <div class="login-group">
-        <label>👤 Username</label>
-        <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" required>
-      </div>
-      <div class="login-group">
-        <label>🔑 Password</label>
-        <div class="password-wrapper">
-          <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" required>
-          <button type="button" class="eye-btn" id="togglePassBtn" onclick="togglePasswordVisibility()" title="Show/Hide Password">
-            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div class="login-error" id="loginError"></div>
-      <button type="submit" class="submit-btn" id="loginBtn">🔓 Unlock Wallet</button>
-    </form>
-  </div>
-</div>
-
-<div class="container hidden" id="appDashboard">
-  <div class="top-header">
-    <div class="user-chip">
-      <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
-      <span id="headerName">💼 Ashik's Wallet</span>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="icon-pill-btn" id="privacyBtn" onclick="toggleBalancePrivacy()" title="Show/Hide Balances">🙈</button>
-      <button type="button" class="icon-pill-btn" id="themeBtn" onclick="toggleDarkTheme()" title="Switch Light/Dark Theme">🌙</button>
-      <button type="button" class="logout-btn" onclick="logout()">🚪 Logout</button>
-    </div>
-  </div>
-
-  <div class="balance-grid">
-    <div class="b-card" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
-      <div class="b-label">💵 Cash in Hand</div>
-      <div class="b-val" id="cashBal">₹•••••</div>
-    </div>
-    <div class="b-card" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
-      <div class="b-label">📲 UPI / Bank</div>
-      <div class="b-val" id="upiBal">₹•••••</div>
-    </div>
-    <div class="b-card total" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
-      <div class="b-label">💰 Total Balance</div>
-      <div class="b-val" id="totalBal">₹•••••</div>
-    </div>
-  </div>
-
-  <div class="spend-pills-row">
-    <div class="spend-pill">
-      <span>🔥 Today's Expense</span>
-      <span class="spend-pill-val" id="todaySpendVal">₹0</span>
-    </div>
-    <div class="spend-pill">
-      <span>📅 Yesterday's Expense</span>
-      <span class="spend-pill-val" id="yesterdaySpendVal">₹0</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="type-toggle">
-      <button type="button" class="type-btn active inc" id="btnInc" onclick="switchTabWithLoader('Income')">💰 + Income</button>
-      <button type="button" class="type-btn exp" id="btnExp" onclick="switchTabWithLoader('Expense')">💸 - Expense</button>
-      <button type="button" class="type-btn trn" id="btnTrn" onclick="switchTabWithLoader('Transfer')">⇄ Transfer</button>
-      <button type="button" class="type-btn lon" id="btnLon" onclick="switchTabWithLoader('Loan')">🤝 Loan</button>
-    </div>
-
-    <datalist id="sourceList"></datalist>
-    <datalist id="peopleList"></datalist>
-    <datalist id="transferList">
-      <option value="UPI Exchange">
-      <option value="Cash Exchange">
-      <option value="ATM Withdrawal">
-      <option value="Cash Deposit">
-    </datalist>
-
-    <form id="txForm">
-      <div id="entriesContainer"></div>
-
-      <div class="action-bar">
-        <button type="button" class="add-row-btn" id="addRowBtn" onclick="addEntryRow()">➕ Add Row (1/5)</button>
-        <button type="submit" class="submit-btn" id="saveBtn">💾 Save Transaction</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="card hidden" id="loanCard">
-    <div class="section-title">
-      <span>🤝 Pending Loans & Debts</span>
-      <span style="font-size:11px; color:#64748b; font-weight:500;">👆 Click name to view history</span>
-    </div>
-
-    <div class="loan-totals">
-      <div class="lt-box rec">
-        <div class="lt-lbl">📥 Total To Receive</div>
-        <div class="lt-amt inc-text" id="totalToReceive">₹0</div>
-      </div>
-      <div class="lt-box pay">
-        <div class="lt-lbl">📤 Total To Pay</div>
-        <div class="lt-amt exp-text" id="totalToPay">₹0</div>
-      </div>
-    </div>
-
-    <div class="person-list" id="personLoanList">
-      <div style="color:#64748b; font-size:13px;">✅ No pending loans.</div>
-    </div>
-  </div>
-
-  <button type="button" class="master-more-btn" id="masterMoreBtn" onclick="toggleMoreSection()">
-    <span id="masterBtnTitle">📊 More Insights & History</span>
-    <span class="master-badge" id="masterToggleLabel">▼ Tap to Open</span>
-  </button>
-
-  <div id="moreContent" class="hidden">
-    <div id="chartsWrapper">
-      <div class="card">
-        <div class="section-title">
-          <span>🍩 Category-wise Expenses</span>
-          <span style="font-size:11px; color:#64748b; font-weight:600;">📌 All-time Breakdown</span>
-        </div>
-        <div style="position: relative; height: 250px; width: 100%;">
-          <canvas id="expenseChart"></canvas>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span>📈 Month-over-Month Expense Comparison</span>
-          <span style="font-size:11px; color:#64748b; font-weight:600;" id="momPeriodBadge">📅 This Month vs Last Month</span>
-        </div>
-
-        <div class="mom-summary-grid">
-          <div class="mom-box">
-            <div class="mom-lbl">🗓️ Last Month</div>
-            <div class="mom-val" id="momLastTotal">₹0</div>
-          </div>
-          <div class="mom-box">
-            <div class="mom-lbl">📆 This Month</div>
-            <div class="mom-val" id="momCurrTotal">₹0</div>
-          </div>
-          <div class="mom-box">
-            <div class="mom-lbl">⚖️ Difference</div>
-            <div class="mom-val" id="momChangePct">0%</div>
-            <div class="mom-diff" id="momChangeText">No change</div>
-          </div>
-        </div>
-
-        <div style="position: relative; height: 250px; width: 100%;">
-          <canvas id="momChart"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" id="historyCard">
-      <div class="section-title">
-        <span>📜 Transaction History</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="print-btn" onclick="printDateRangeReport()">🖨️ Print / PDF</button>
-          <button type="button" class="btn-small" onclick="setThisMonth()">📅 This Month</button>
-          <button type="button" class="btn-small" onclick="resetFilter()">🔄 All</button>
-          <button type="button" class="btn-small" onclick="loadData(true)">⚡ Refresh</button>
-        </div>
-      </div>
-
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Search by person, amount, source, or note..." oninput="applyFilter()">
-      </div>
-
-      <div class="row-3">
-        <div>
-          <label>📅 From Date</label>
-          <input type="date" id="filterFrom" onchange="applyFilter()">
-        </div>
-        <div>
-          <label>📅 To Date</label>
-          <input type="date" id="filterTo" onchange="applyFilter()">
-        </div>
-        <div>
-          <label>🏷️ Filter Type</label>
-          <select id="filterType" onchange="applyFilter()">
-            <option value="ALL">📋 All Transactions</option>
-            <option value="Income">💰 Income Only</option>
-            <option value="Expense">💸 Expense Only</option>
-            <option value="Food">🍔 Food Expenses</option>
-            <option value="Loan">🤝 All Loans</option>
-            <option value="Transfer">⇄ Self Transfers</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="filter-summary">
-        <div>
-          <div class="fs-label">📈 Period Income</div>
-          <div class="fs-val inc-text" id="periodInc">₹0</div>
-        </div>
-        <div>
-          <div class="fs-label">📉 Period Expense</div>
-          <div class="fs-val exp-text" id="periodExp">₹0</div>
-        </div>
-        <div>
-          <div class="fs-label">🍔 Food Expense</div>
-          <div class="fs-val" style="color:#c2410c;" id="periodFood">₹0</div>
-        </div>
-      </div>
-
-      <div class="tx-list" id="txList">⏳ Loading transactions...</div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="editModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3>✏️ Edit Transaction</h3>
-      <button type="button" class="close-modal" onclick="closeEditModal()">×</button>
-    </div>
-
-    <form id="editForm">
-      <input type="hidden" id="editRowNumber">
-
-      <div class="modal-grid">
-        <div>
-          <label>📅 Date</label>
-          <input type="date" id="editDate" required>
-        </div>
-        <div>
-          <label>🏷️ Transaction Type</label>
-          <select id="editType" onchange="updateEditModeOptions()" required>
-            <option value="Income">💰 Income</option>
-            <option value="Expense">💸 Expense</option>
-            <option value="Transfer">⇄ Transfer</option>
-            <option value="Loan">🤝 Loan</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="modal-group">
-        <label id="editModeLabel">💳 Payment Mode</label>
-        <select id="editMode" required></select>
-      </div>
-
-      <div class="modal-grid">
-        <div>
-          <label id="editSourceLabel">📂 Source / Category</label>
-          <input type="text" id="editSource" list="sourceList" autocomplete="off" required>
-        </div>
-        <div>
-          <label>💵 Amount (₹)</label>
-          <input type="number" id="editAmount" step="0.01" min="0.01" required>
-        </div>
-      </div>
-
-      <div class="modal-group">
-        <label>📝 Notes (Optional)</label>
-        <input type="text" id="editNotes" placeholder="Optional notes...">
-      </div>
-
-      <div class="modal-group" id="editBillGroup">
-        <label>📎 Replace / Upload Bill (JPG or PDF - Optional)</label>
-        <input type="file" id="editBillFile" accept="image/jpeg,image/png,application/pdf">
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="cancel-btn" onclick="closeEditModal()">✖️ Cancel</button>
-        <button type="submit" class="submit-btn" id="updateBtn">✅ Update Transaction</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="billViewerModal">
-  <div class="modal-box" style="max-width: 680px;">
-    <div class="modal-header">
-      <h3 id="billViewerTitle">🧾 Expense Bill Receipt</h3>
-      <button type="button" class="close-modal" onclick="closeBillViewer()">×</button>
-    </div>
-    <div id="billPreviewContainer" style="width:100%; height:440px; border:1px solid #e2e8f0; border-radius:8px; overflow:auto; background:#f8fafc; display:flex; align-items:center; justify-content:center;">
-      <img id="billPreviewImg" class="hidden" style="max-width:100%; max-height:100%; object-fit:contain;" alt="Bill Receipt">
-      <iframe id="billPreviewFrame" class="hidden" style="width:100%; height:100%; border:none;"></iframe>
-    </div>
-    <div class="modal-actions">
-      <button type="button" class="cancel-btn" onclick="closeBillViewer()">✖️ Close</button>
-      <a id="billDirectPrintLink" href="#" target="_blank" class="submit-btn" style="text-align:center; text-decoration:none; display:inline-block;">🖨️ Open / Print Bill</a>
-    </div>
-  </div>
-</div>
-
-<div id="printArea"></div>
-
-<script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnshYN6k7Fj4Whboyvs6ccCYBg4QMHhXJOOJ3fyoZMQydS_WWLAHLldZShwtaCl2XOKA/exec";
-  const DEFAULT_PHOTO = "https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2";
-  const LOADER_DURATION = 500;
-
-  let currentType = "Income";
-  let allTransactions = [];
-  let isMoreOpen = false;
-  let isBalanceHidden = true;
-  let latestBalances = { cash: 0, upi: 0, total: 0 };
-  let expenseChartInstance = null;
-  let momChartInstance = null;
-  const MAX_ROWS = 5;
-
-  function showToast(message, type = "success") {
-    const container = document.getElementById('toastContainer');
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.innerText = message;
-    container.appendChild(toast);
-
-    setTimeout(() => {
-      toast.style.animation = "toastOut 0.3s ease forwards";
-      setTimeout(() => toast.remove(), 300);
-    }, 2800);
-  }
-
-  function initTheme() {
-    const savedTheme = localStorage.getItem("ashik_wallet_theme");
-    if (savedTheme === "dark") {
-      document.body.classList.add("dark-theme");
-      const btn = document.getElementById("themeBtn");
-      if (btn) btn.innerText = "☀️";
-    }
-  }
-
-  function toggleDarkTheme() {
-    const isDark = document.body.classList.toggle("dark-theme");
-    localStorage.setItem("ashik_wallet_theme", isDark ? "dark" : "light");
-    document.getElementById("themeBtn").innerText = isDark ? "☀️" : "🌙";
-    showToast(isDark ? "🌙 Dark Glass Mode Enabled" : "☀️ Light Glass Mode Enabled", "info");
-  }
-
-  function animateValue(el, start, end, duration = 650) {
-    if (isBalanceHidden) {
-      el.innerText = "₹•••••";
-      return;
-    }
-    const startTime = performance.now();
-    function update(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const easeOut = 1 - Math.pow(1 - progress, 3);
-      const currentVal = start + (end - start) * easeOut;
-      el.innerText = formatINR(currentVal);
-      if (progress < 1) {
-        requestAnimationFrame(update);
-      } else {
-        el.innerText = formatINR(end);
-      }
-    }
-    requestAnimationFrame(update);
-  }
-
-  function toggleBalancePrivacy() {
-    isBalanceHidden = !isBalanceHidden;
-    const btn = document.getElementById("privacyBtn");
-    btn.innerText = isBalanceHidden ? "🙈" : "👁️";
-
-    if (isBalanceHidden) {
-      document.getElementById("cashBal").innerText = "₹•••••";
-      document.getElementById("upiBal").innerText = "₹•••••";
-      document.getElementById("totalBal").innerText = "₹•••••";
-    } else {
-      animateValue(document.getElementById("cashBal"), 0, latestBalances.cash, 550);
-      animateValue(document.getElementById("upiBal"), 0, latestBalances.upi, 550);
-      animateValue(document.getElementById("totalBal"), 0, latestBalances.total, 550);
-    }
-  }
-
-  function setDynamicGreeting() {
-    const hour = new Date().getHours();
-    let greet = "Good Morning";
-    let icon = "☀️";
-
-    if (hour >= 5 && hour < 12) {
-      greet = "Good Morning";
-      icon = "☀️";
-    } else if (hour >= 12 && hour < 17) {
-      greet = "Good Afternoon";
-      icon = "🌤️";
-    } else if (hour >= 17 && hour < 21) {
-      greet = "Good Evening";
-      icon = "🌇";
-    } else {
-      greet = "Good Night";
-      icon = "🌙";
-    }
-
-    const badgeEl = document.getElementById('greetingBadge');
-    if (badgeEl) badgeEl.innerText = `${icon} ${greet}`;
-  }
-
-  function runWithLoader(message, durationMs, callback) {
-    const overlay = document.getElementById('loadingOverlay');
-    const textEl = document.getElementById('loadingText');
-    textEl.innerText = message || "⏳ Please wait";
-    overlay.classList.remove('hidden');
-
-    setTimeout(() => {
-      overlay.classList.add('hidden');
-      if (typeof callback === 'function') callback();
-    }, durationMs);
-  }
-
-  function showLoader(message) {
-    document.getElementById('loadingText').innerText = message || "⏳ Please wait";
-    document.getElementById('loadingOverlay').classList.remove('hidden');
-  }
-
-  function hideLoader() {
-    document.getElementById('loadingOverlay').classList.add('hidden');
-  }
-
-  function switchTabWithLoader(type) {
-    if (currentType === type) return;
-    runWithLoader("⏳ Please wait", LOADER_DURATION, () => {
-      setType(type);
-    });
-  }
-
-  function togglePasswordVisibility() {
-    const passInput = document.getElementById('loginPass');
-    const eyeIcon = document.getElementById('eyeIcon');
-    if (passInput.type === 'password') {
-      passInput.type = 'text';
-      eyeIcon.innerHTML = `
-        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-        <line x1="1" y1="1" x2="23" y2="23"></line>
-      `;
-    } else {
-      passInput.type = 'password';
-      eyeIcon.innerHTML = `
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-        <circle cx="12" cy="12" r="3"></circle>
-      `;
-    }
-  }
-
-  function enableAutoFullscreen() {
-    const elem = document.documentElement;
-    if (!document.fullscreenElement) {
-      if (elem.requestFullscreen) {
-        elem.requestFullscreen().catch(() => {});
-      } else if (elem.webkitRequestFullscreen) {
-        elem.webkitRequestFullscreen();
-      }
-    }
-  }
-
-  document.addEventListener('click', enableAutoFullscreen, { once: true });
-  document.addEventListener('keydown', enableAutoFullscreen, { once: true });
-
-  function updateMasterButtonLabel() {
-    const titleEl = document.getElementById('masterBtnTitle');
-    const badgeEl = document.getElementById('masterToggleLabel');
-    if (currentType === 'Loan') {
-      titleEl.innerText = "📜 Loan Transaction History";
-    } else {
-      titleEl.innerText = "📊 More Insights & History";
-    }
-    badgeEl.innerText = isMoreOpen ? "▲ Tap to Hide" : "▼ Tap to Open";
-  }
-
-  function toggleMoreSection(forceOpen = null) {
-    const targetState = forceOpen !== null ? forceOpen : !isMoreOpen;
-    if (targetState && !isMoreOpen) {
-      runWithLoader("⏳ Please wait", LOADER_DURATION, () => {
-        isMoreOpen = true;
-        document.getElementById('moreContent').classList.remove('hidden');
-        document.getElementById('chartsWrapper').classList.toggle('hidden', currentType === 'Loan');
-        updateMasterButtonLabel();
-        if (currentType !== 'Loan') {
-          renderExpenseChart();
-          renderMonthOverMonthChart();
-        }
-      });
-    } else {
-      isMoreOpen = targetState;
-      const content = document.getElementById('moreContent');
-      if (isMoreOpen) {
-        content.classList.remove('hidden');
-        document.getElementById('chartsWrapper').classList.toggle('hidden', currentType === 'Loan');
-        if (currentType !== 'Loan') {
-          renderExpenseChart();
-          renderMonthOverMonthChart();
-        }
-      } else {
-        content.classList.add('hidden');
-      }
-      updateMasterButtonLabel();
-    }
-  }
-
-  function renderExpenseChart() {
-    if (typeof Chart === 'undefined') return;
-    const canvas = document.getElementById('expenseChart');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const categoryTotals = {};
-
-    allTransactions.forEach(t => {
-      if (t.type === 'Expense') {
-        const key = String(t.source || "Other").trim();
-        categoryTotals[key] = (categoryTotals[key] || 0) + (Number(t.amount) || 0);
-      }
-    });
-
-    if (expenseChartInstance) {
-      expenseChartInstance.destroy();
-    }
-
-    const labels = Object.keys(categoryTotals);
-    const values = Object.values(categoryTotals);
-
-    expenseChartInstance = new Chart(ctx, {
-      type: 'doughnut',
-      data: {
-        labels: labels.length ? labels : ['No Expenses'],
-        datasets: [{
-          data: values.length ? values : [1],
-          backgroundColor: values.length
-            ? ['#ef4444', '#f97316', '#eab308', '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#a855f7', '#ec4899', '#64748b']
-            : ['#e2e8f0'],
-          borderWidth: 1
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
-        }
-      }
-    });
-  }
-
-  function renderMonthOverMonthChart() {
-    if (typeof Chart === 'undefined') return;
-    const canvas = document.getElementById('momChart');
-    if (!canvas) return;
-
-    const now = new Date();
-    const currYear = now.getFullYear();
-    const currMonth = now.getMonth();
-    const lastDate = new Date(currYear, currMonth - 1, 1);
-    const lastYear = lastDate.getFullYear();
-    const lastMonth = lastDate.getMonth();
-
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const currLabel = `${monthNames[currMonth]} ${currYear}`;
-    const lastLabel = `${monthNames[lastMonth]} ${lastYear}`;
-    document.getElementById('momPeriodBadge').innerText = `📅 ${currLabel} vs ${lastLabel}`;
-
-    const currCat = {};
-    const lastCat = {};
-    const combinedTotals = {};
-    let currTotal = 0;
-    let lastTotal = 0;
-
-    allTransactions.forEach(t => {
-      if (t.type !== 'Expense' || !t.date) return;
-      const parts = String(t.date).split('-');
-      if (parts.length < 2) return;
-      const y = parseInt(parts[0], 10);
-      const m = parseInt(parts[1], 10) - 1;
-      const amt = Number(t.amount) || 0;
-      const cat = String(t.source || "Other").trim();
-
-      if (y === currYear && m === currMonth) {
-        currTotal += amt;
-        currCat[cat] = (currCat[cat] || 0) + amt;
-        combinedTotals[cat] = (combinedTotals[cat] || 0) + amt;
-      } else if (y === lastYear && m === lastMonth) {
-        lastTotal += amt;
-        lastCat[cat] = (lastCat[cat] || 0) + amt;
-        combinedTotals[cat] = (combinedTotals[cat] || 0) + amt;
-      }
-    });
-
-    document.getElementById('momLastTotal').innerText = formatINR(lastTotal);
-    document.getElementById('momCurrTotal').innerText = formatINR(currTotal);
-
-    const pctEl = document.getElementById('momChangePct');
-    const txtEl = document.getElementById('momChangeText');
-
-    if (lastTotal === 0 && currTotal === 0) {
-      pctEl.innerText = "0%";
-      pctEl.style.color = "#64748b";
-      txtEl.innerText = "No expense data";
-      txtEl.style.color = "#64748b";
-    } else if (lastTotal === 0) {
-      pctEl.innerText = "+100%";
-      pctEl.style.color = "#dc2626";
-      txtEl.innerText = "🆕 New spending this month";
-      txtEl.style.color = "#dc2626";
-    } else {
-      const diff = currTotal - lastTotal;
-      const pct = ((diff / lastTotal) * 100).toFixed(1);
-      if (diff > 0) {
-        pctEl.innerText = `+${pct}%`;
-        pctEl.style.color = "#dc2626";
-        txtEl.innerText = `🔺 ${formatINR(diff)} more`;
-        txtEl.style.color = "#dc2626";
-      } else if (diff < 0) {
-        pctEl.innerText = `${pct}%`;
-        pctEl.style.color = "#16a34a";
-        txtEl.innerText = `🔻 ${formatINR(Math.abs(diff))} saved`;
-        txtEl.style.color = "#16a34a";
-      } else {
-        pctEl.innerText = "0%";
-        pctEl.style.color = "#64748b";
-        txtEl.innerText = "➖ Same as last month";
-        txtEl.style.color = "#64748b";
-      }
-    }
-
-    const topCategories = Object.keys(combinedTotals)
-      .sort((a, b) => combinedTotals[b] - combinedTotals[a])
-      .slice(0, 7);
-
-    const labels = topCategories.length ? topCategories : ['No Data'];
-    const lastData = topCategories.length ? topCategories.map(c => lastCat[c] || 0) : [0];
-    const currData = topCategories.length ? topCategories.map(c => currCat[c] || 0) : [0];
-
-    if (momChartInstance) {
-      momChartInstance.destroy();
-    }
-
-    momChartInstance = new Chart(canvas.getContext('2d'), {
-      type: 'bar',
-      data: {
-        labels: labels,
-        datasets: [
-          {
-            label: lastLabel,
-            data: lastData,
-            backgroundColor: '#94a3b8',
-            borderRadius: 5
-          },
-          {
-            label: currLabel,
-            data: currData,
-            backgroundColor: '#2563eb',
-            borderRadius: 5
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
-        },
-        scales: {
-          y: { beginAtZero: true, ticks: { font: { size: 10 } } },
-          x: { ticks: { font: { size: 10 } } }
-        }
-      }
-    });
-  }
-
-  function getDateOffsetISO(daysOffset) {
-    const d = new Date();
-    d.setDate(d.getDate() + daysOffset);
-    const offset = d.getTimezoneOffset();
-    const localDate = new Date(d.getTime() - (offset * 60 * 1000));
-    return localDate.toISOString().split('T')[0];
-  }
-
-  function updateDailySpendPills() {
-    const todayStr = getDateOffsetISO(0);
-    const yesterdayStr = getDateOffsetISO(-1);
-    let todayTotal = 0;
-    let yesterdayTotal = 0;
-
-    allTransactions.forEach(t => {
-      if (t.type === 'Expense') {
-        if (t.date === todayStr) todayTotal += (Number(t.amount) || 0);
-        if (t.date === yesterdayStr) yesterdayTotal += (Number(t.amount) || 0);
-      }
-    });
-
-    document.getElementById('todaySpendVal').innerText = formatINR(todayTotal);
-    document.getElementById('yesterdaySpendVal').innerText = formatINR(yesterdayTotal);
-  }
-
-  function applyPayloadToUI(data) {
-    const prevCash = latestBalances.cash;
-    const prevUpi = latestBalances.upi;
-    const prevTotal = latestBalances.total;
-
-    latestBalances.cash = Number(data.cashBalance) || 0;
-    latestBalances.upi = Number(data.upiBalance) || 0;
-    latestBalances.total = Number(data.totalBalance) || 0;
-
-    animateValue(document.getElementById('cashBal'), prevCash, latestBalances.cash, 650);
-    animateValue(document.getElementById('upiBal'), prevUpi, latestBalances.upi, 650);
-    animateValue(document.getElementById('totalBal'), prevTotal, latestBalances.total, 650);
-
-    allTransactions = data.transactions || [];
-    
-    if (data.sources) updateSourceDatalist(data.sources);
-    if (data.people) updatePeopleDatalist(data.people);
-    
-    updateDailySpendPills();
-    renderLoanLedger();
-    renderExpenseChart();
-    renderMonthOverMonthChart();
-    applyFilter();
-  }
-
-  function checkAuthSession() {
-    initTheme();
-    setDynamicGreeting();
-    const savedAuth = sessionStorage.getItem("ashik_finance_auth");
-    if (savedAuth) {
-      const authData = JSON.parse(savedAuth);
-      showDashboard(authData.photoUrl || DEFAULT_PHOTO, authData.displayName, null);
-    } else {
-      runWithLoader("⏳ Please wait", LOADER_DURATION);
-    }
-  }
-
-  function showDashboard(photoUrl, displayName, initialPayload = null) {
-    if (photoUrl) {
-      document.getElementById('headerPhoto').src = photoUrl;
-      document.getElementById('loginPhoto').src = photoUrl;
-    }
-    if (displayName) {
-      document.getElementById('headerName').innerText = "💼 " + displayName + "'s Wallet";
-    }
-    document.body.classList.add('dashboard-bg');
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('appDashboard').classList.remove('hidden');
-
-    if (initialPayload) {
-      applyPayloadToUI(initialPayload);
-    } else {
-      loadData(true);
-    }
-  }
-
-  function logout() {
-    setDynamicGreeting();
-    runWithLoader("⏳ Please wait", LOADER_DURATION, () => {
-      sessionStorage.removeItem("ashik_finance_auth");
-      isBalanceHidden = true;
-      document.getElementById("privacyBtn").innerText = "🙈";
-      document.getElementById("cashBal").innerText = "₹•••••";
-      document.getElementById("upiBal").innerText = "₹•••••";
-      document.getElementById("totalBal").innerText = "₹•••••";
-      document.body.classList.remove('dashboard-bg');
-      document.getElementById('loginPass').value = "";
-      document.getElementById('loginPass').type = "password";
-      document.getElementById('loginError').innerText = "";
-      document.getElementById('appDashboard').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
-    });
-  }
-
-  document.getElementById('loginForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const btn = document.getElementById('loginBtn');
-    const errEl = document.getElementById('loginError');
-    const username = document.getElementById('loginUser').value.trim();
-    const password = document.getElementById('loginPass').value.trim();
-
-    errEl.innerText = "";
-    btn.disabled = true;
-    showLoader("🔐 Unlocking...");
-
-    const minDelay = new Promise(resolve => setTimeout(resolve, LOADER_DURATION));
-    const apiCall = fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "login",
-        username: username,
-        password: password
-      })
-    }).then(res => res.json());
-
-    Promise.all([apiCall, minDelay])
-    .then(([data]) => {
-      hideLoader();
-      btn.disabled = false;
-
-      if (data.status === 'authenticated') {
-        const finalPhoto = data.photoUrl || DEFAULT_PHOTO;
-        sessionStorage.setItem("ashik_finance_auth", JSON.stringify({
-          photoUrl: finalPhoto,
-          displayName: data.displayName
-        }));
-        showDashboard(finalPhoto, data.displayName, data);
-        showToast("👋 Welcome back, " + (data.displayName || "Ashik") + "!", "success");
-      } else {
-        errEl.innerText = "❌ " + (data.message || "Invalid Username or Password");
-      }
-    })
-    .catch(err => {
-      hideLoader();
-      btn.disabled = false;
-      errEl.innerText = "⚠️ Connection error. Please verify Apps Script deployment.";
-    });
-  });
-
-  const defaultSources = [
-    "Salary",
-    "T spot",
-    "B&B",
-    "Petrol",
-    "Tea",
-    "Save",
-    "Diesel",
-    "Recharge",
-    "Shopping",
-    "Cloth",
-    "Wifi",
-    "UPI Exchange",
-    "Cash Exchange",
-    "ATM Withdrawal",
-    "Cash Deposit"
-  ];
-
-  function updateSourceDatalist(sheetSources = []) {
-    let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources_v3") || "[]");
-    const combined = Array.from(new Set([...defaultSources, ...savedSources, ...sheetSources]));
-    localStorage.setItem("custom_finance_sources_v3", JSON.stringify(combined));
-
-    const datalist = document.getElementById("sourceList");
-    datalist.innerHTML = combined.map(src => `<option value="${src}">`).join("");
-  }
-
-  function updatePeopleDatalist(sheetPeople = []) {
-    let savedPeople = JSON.parse(localStorage.getItem("custom_loan_people") || "[]");
-    const combined = Array.from(new Set([...savedPeople, ...sheetPeople]));
-    localStorage.setItem("custom_loan_people", JSON.stringify(combined));
-
-    const datalist = document.getElementById("peopleList");
-    datalist.innerHTML = combined.map(p => `<option value="${p}">`).join("");
-  }
-
-  function addNameToMemory(name, isPerson) {
-    if (!name) return;
-    const clean = name.trim();
-    if (isPerson) {
-      let savedPeople = JSON.parse(localStorage.getItem("custom_loan_people") || "[]");
-      if (!savedPeople.some(p => p.toLowerCase() === clean.toLowerCase())) {
-        savedPeople.push(clean);
-        localStorage.setItem("custom_loan_people", JSON.stringify(savedPeople));
-        updatePeopleDatalist();
-      }
-    } else {
-      let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources_v3") || "[]");
-      if (!savedSources.includes(clean)) {
-        savedSources.push(clean);
-        localStorage.setItem("custom_finance_sources_v3", JSON.stringify(savedSources));
-        updateSourceDatalist();
-      }
-    }
-  }
-
-  updateSourceDatalist();
-  updatePeopleDatalist();
-
-  function getTodayISO() {
-    return getDateOffsetISO(0);
-  }
-
-  function getRowConfig(type) {
-    if (type === 'Transfer') {
-      return {
-        modeLabel: "🔄 Transfer Direction",
-        sourceLabel: "📝 Transfer Reason",
-        sourcePlaceholder: "UPI Exchange / Cash Exchange",
-        sourceDefault: "UPI Exchange",
-        listId: "transferList",
-        modeOptions: `
-          <option value="UPI to Cash">📲 UPI to Cash 💵</option>
-          <option value="Cash to UPI">💵 Cash to UPI 📲</option>
-        `
-      };
-    } else if (type === 'Loan') {
-      return {
-        modeLabel: "🤝 Loan Action & Mode",
-        sourceLabel: "👤 Person Name",
-        sourcePlaceholder: "Enter friend / person name...",
-        sourceDefault: "",
-        listId: "peopleList",
-        modeOptions: `
-          <option value="Gave Loan (UPI)">📤 Gave Loan (UPI)</option>
-          <option value="Gave Loan (Cash)">📤 Gave Loan (Cash)</option>
-          <option value="Took Loan (UPI)">📥 Took Loan (UPI)</option>
-          <option value="Took Loan (Cash)">📥 Took Loan (Cash)</option>
-          <option value="Loan Returned (UPI)">✅ Loan Returned (UPI)</option>
-          <option value="Loan Returned (Cash)">✅ Loan Returned (Cash)</option>
-          <option value="Repaid Loan (UPI)">🔁 Repaid Loan (UPI)</option>
-          <option value="Repaid Loan (Cash)">🔁 Repaid Loan (Cash)</option>
-        `
-      };
-    } else {
-      return {
-        modeLabel: "💳 Payment Mode",
-        sourceLabel: type === 'Income' ? "💰 Income Source" : "🏷️ Expense Category",
-        sourcePlaceholder: type === 'Income' ? "Salary, T spot, B&B..." : "Petrol, Tea, Save...",
-        sourceDefault: "",
-        listId: "sourceList",
-        modeOptions: `
-          <option value="UPI">📲 UPI</option>
-          <option value="Cash">💵 Cash</option>
-        `
-      };
-    }
-  }
-
-  function addEntryRow() {
-    const container = document.getElementById('entriesContainer');
-    const currentCount = container.children.length;
-    if (currentCount >= MAX_ROWS) return;
-
-    const cfg = getRowConfig(currentType);
-    const rowDiv = document.createElement('div');
-    rowDiv.className = 'entry-row';
-    const showBillUpload = currentType === 'Expense' ? '' : 'hidden';
-
-    rowDiv.innerHTML = `
-      <div class="entry-header">
-        <span class="row-title">📌 Entry #${currentCount + 1}</span>
-        ${currentCount > 0 ? `<button type="button" class="remove-row-btn" onclick="removeEntryRow(this)">✖️ Remove</button>` : ''}
-      </div>
-      <div class="grid-top">
-        <div>
-          <label>📅 Date</label>
-          <input type="date" class="nav-field f-date" value="${getTodayISO()}" required>
-        </div>
-        <div>
-          <label class="lbl-mode">${cfg.modeLabel}</label>
-          <select class="nav-field f-mode" required>${cfg.modeOptions}</select>
-        </div>
-      </div>
-      <div class="grid-bottom">
-        <div>
-          <label class="lbl-source">${cfg.sourceLabel}</label>
-          <input type="text" class="nav-field f-source" list="${cfg.listId}" placeholder="${cfg.sourcePlaceholder}" value="${cfg.sourceDefault}" autocomplete="off" required>
-        </div>
-        <div>
-          <label>💵 Amount (₹)</label>
-          <input type="number" class="nav-field f-amount" step="0.01" min="0.01" placeholder="0.00" required>
-        </div>
-        <div>
-          <label>📝 Notes (Enter to Save/Next)</label>
-          <input type="text" class="nav-field f-notes" placeholder="Optional notes...">
-        </div>
-      </div>
-      <div class="bill-upload-row ${showBillUpload}">
-        <label>📎 Attach Bill / Receipt (JPG or PDF - Optional)</label>
-        <input type="file" class="f-bill" accept="image/jpeg,image/png,application/pdf">
-      </div>
-    `;
-
-    container.appendChild(rowDiv);
-    updateRowControls();
-  }
-
-  function removeEntryRow(btn) {
-    const row = btn.closest('.entry-row');
-    row.remove();
-    updateRowControls();
-  }
-
-  function updateRowControls() {
-    const rows = document.querySelectorAll('#entriesContainer .entry-row');
-    rows.forEach((row, index) => {
-      row.querySelector('.row-title').innerText = `📌 Entry #${index + 1}`;
-    });
-
-    const addBtn = document.getElementById('addRowBtn');
-    addBtn.innerText = `➕ Add Row (${rows.length}/${MAX_ROWS})`;
-    addBtn.disabled = rows.length >= MAX_ROWS;
-
-    const saveBtn = document.getElementById('saveBtn');
-    saveBtn.innerText = rows.length > 1 ? `💾 Save All ${rows.length} Entries` : `💾 Save Transaction`;
-  }
-
-  document.getElementById('txForm').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') {
-      const target = e.target;
-      if (target.classList.contains('nav-field')) {
-        e.preventDefault();
-        const allFields = Array.from(document.querySelectorAll('#entriesContainer .nav-field'));
-        const idx = allFields.indexOf(target);
-
-        if (idx > -1 && idx < allFields.length - 1) {
-          allFields[idx + 1].focus();
-        } else if (idx === allFields.length - 1) {
-          document.getElementById('txForm').requestSubmit();
-        }
-      }
-    }
-  });
-
-  document.getElementById('entriesContainer').addEventListener('change', function(e) {
-    if (e.target.classList.contains('f-mode') && currentType === 'Transfer') {
-      const row = e.target.closest('.entry-row');
-      row.querySelector('.f-source').value = e.target.value === 'UPI to Cash' ? 'UPI Exchange' : 'Cash Exchange';
-    }
-  });
-
-  function setType(type) {
-    currentType = type;
-    document.getElementById('btnInc').classList.toggle('active', type === 'Income');
-    document.getElementById('btnExp').classList.toggle('active', type === 'Expense');
-    document.getElementById('btnTrn').classList.toggle('active', type === 'Transfer');
-    document.getElementById('btnLon').classList.toggle('active', type === 'Loan');
-
-    const loanCard = document.getElementById('loanCard');
-    const chartsWrapper = document.getElementById('chartsWrapper');
-
-    if (type === 'Loan') {
-      loanCard.classList.remove('hidden');
-      chartsWrapper.classList.add('hidden');
-    } else {
-      loanCard.classList.add('hidden');
-      chartsWrapper.classList.remove('hidden');
-      if (isMoreOpen) {
-        renderExpenseChart();
-        renderMonthOverMonthChart();
-      }
-    }
-
-    updateMasterButtonLabel();
-
-    const cfg = getRowConfig(type);
-    const rows = document.querySelectorAll('#entriesContainer .entry-row');
-    rows.forEach(row => {
-      const modeSelect = row.querySelector('.f-mode');
-      const sourceInput = row.querySelector('.f-source');
-      const billRow = row.querySelector('.bill-upload-row');
-      row.querySelector('.lbl-mode').innerText = cfg.modeLabel;
-      row.querySelector('.lbl-source').innerText = cfg.sourceLabel;
-      modeSelect.innerHTML = cfg.modeOptions;
-      sourceInput.setAttribute('list', cfg.listId);
-      sourceInput.placeholder = cfg.sourcePlaceholder;
-      sourceInput.value = cfg.sourceDefault;
-      if (billRow) {
-        billRow.classList.toggle('hidden', type !== 'Expense');
-      }
-    });
-  }
-
-  function formatINR(num) {
-    return "₹" + Number(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-  }
-
-  function isFoodExpense(source) {
-    if (!source) return false;
-    const s = source.toLowerCase().trim();
-    if (s.includes('4 home') || s.includes('4home') || s.includes('for home')) return false;
-
-    const foodKeywords = [
-      'food', 'meal', 'meals', 'meels', 'lunch', 'dinner', 'breakfast', 'tiffin', 'brunch', 'supper',
-      'hotel', 'restaurant', 'cafe', 'cafeteria', 'canteen', 'mess', 'thattukada', 'bakery', 'coolbar', 'cool bar',
-      'eat', 'eating', 'dining', 'treat', 'party', 'zomato', 'swiggy',
-      'shawarma', 'shavarma', 'falafel', 'falafeel', 'hummus', 'kubboos', 'kuboos', 'rumali',
-      'mandi', 'manthi', 'kuzhi', 'alfaham', 'al faham', 'al-faham', 'shaway', 'shawaya',
-      'broast', 'broasted', 'kfc', 'chicking', 'mcdonalds', 'burger', 'pizza', 'sandwich', 'sub',
-      'french fries', 'fries', 'nuggets', 'wings', 'lollipop', 'kebab', 'kabab', 'tikka', 'tandoori',
-      'roll', 'rolls', 'wrap', 'wraps', 'momos', 'momo', 'pasta', 'noodles', 'fried rice', 'schezwan',
-      'manchurian', 'chilli chicken', 'gobi', 'paneer', 'soup', 'mayo', 'mayonnaise',
-      'biryani', 'biriyani', 'pulao', 'ghee rice', 'neychoru', 'friedrice', 'kanji', 'payasam',
-      'parotta', 'porotta', 'chapathi', 'chappathi', 'roti', 'naan', 'kulcha', 'pathiri', 'orootti',
-      'puttu', 'kadala', 'dosa', 'masala dosa', 'ghee roast', 'idli', 'idiyappam', 'appam', 'vellayappam', 'kallappam',
-      'upma', 'uppumavu', 'poori', 'puri', 'bhatura', 'chole', 'curry', 'fish fry', 'meencurry',
-      'chicken', 'beef', 'mutton', 'fish', 'prawns', 'kallummakkaya', 'kakkirachi', 'egg', 'omelette', 'bulls eye',
-      'tea', 'coffee', 'chai', 'chaya', 'kattan', 'sulaimani', 'boost', 'horlicks', 'badam milk',
-      'snack', 'snacks', 'kadi', 'pazham pori', 'pazhampori', 'ethakka appam', 'ulli vada', 'parippu vada',
-      'vada', 'medu vada', 'bonda', 'bajji', 'samosa', 'cutlet', 'puffs', 'puff', 'egg puffs', 'chicken puffs',
-      'unniyappam', 'neyyappam', 'ilayada', 'ada', 'kozhi ada', 'unnakkaya', 'chatti pathiri', 'kalmas',
-      'cake', 'pastry', 'donut', 'doughnut', 'brownie', 'biscuit', 'cookies', 'chips', 'lays', 'mixture',
-      'halwa', 'laddu', 'jalebi', 'mysore pak', 'gulab jamun', 'chocolate', 'sweets', 'dessert', 'bun', 'bread',
-      'juice', 'fresh juice', 'lime', 'fresh lime', 'mint lime', 'naranga vellam', 'sarbath', 'kulukki',
-      'shake', 'milkshake', 'milk shake', 'avocado', 'chikku', 'mango', 'apple', 'orange', 'grape', 'pineapple',
-      'falooda', 'fruit salad', 'ice cream', 'icecream', 'kulfi', 'sundae', 'lassi', 'butter milk', 'sambharam',
-      'soda', 'pepsi', 'coke', 'sprite', '7up', 'fanta', 'mirinda', 'mountain dew', 'sting', 'red bull', 'water bottle'
-    ];
-
-    return foodKeywords.some(keyword => s.includes(keyword));
-  }
-
-  function renderLoanLedger() {
-    const ledger = {};
-
-    allTransactions.forEach(item => {
-      if (item.type !== 'Loan') return;
-      const rawName = String(item.source || "").trim();
-      if (!rawName) return;
-
-      const key = rawName.toLowerCase();
-      if (!ledger[key]) {
-        ledger[key] = { displayName: rawName, net: 0 };
-      }
-
-      const amt = Number(item.amount) || 0;
-      const m = item.mode;
-
-      if (m.startsWith('Gave Loan')) {
-        ledger[key].net += amt;
-      } else if (m.startsWith('Loan Returned')) {
-        ledger[key].net -= amt;
-      } else if (m.startsWith('Took Loan')) {
-        ledger[key].net -= amt;
-      } else if (m.startsWith('Repaid Loan')) {
-        ledger[key].net += amt;
-      }
-    });
-
-    let totalReceive = 0;
-    let totalPay = 0;
-    const activePeople = [];
-
-    Object.values(ledger).forEach(p => {
-      if (Math.abs(p.net) > 0.01) {
-        activePeople.push(p);
-        if (p.net > 0) totalReceive += p.net;
-        if (p.net < 0) totalPay += Math.abs(p.net);
-      }
-    });
-
-    document.getElementById('totalToReceive').innerText = formatINR(totalReceive);
-    document.getElementById('totalToPay').innerText = formatINR(totalPay);
-
-    const listEl = document.getElementById('personLoanList');
-    if (activePeople.length === 0) {
-      listEl.innerHTML = `<div style="color:#64748b; font-size:13px;">✅ All loans are settled! No pending balances.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = activePeople.map(p => {
-      const isReceive = p.net > 0;
-      const absAmt = Math.abs(p.net);
-      const statusText = isReceive ? "📥 To Receive" : "📤 To Pay";
-      const amtClass = isReceive ? "inc-text" : "exp-text";
-
-      return `
-        <div class="person-item">
-          <div>
-            <div class="p-name" onclick="filterByPerson('${p.displayName.replace(/'/g, "\\'")}')">👤 ${p.displayName}</div>
-            <div class="p-status ${amtClass}">${statusText}</div>
-          </div>
-          <div class="p-right">
-            <div class="tx-amt ${amtClass}">${formatINR(absAmt)}</div>
-            <button type="button" class="settle-btn" onclick="quickSettle('${p.displayName.replace(/'/g, "\\'")}', ${absAmt}, ${isReceive})">✅ Settle</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function filterByPerson(name) {
-    if (!isMoreOpen) {
-      isMoreOpen = true;
-      document.getElementById('moreContent').classList.remove('hidden');
-      document.getElementById('chartsWrapper').classList.toggle('hidden', currentType === 'Loan');
-      updateMasterButtonLabel();
-    }
-    document.getElementById('searchInput').value = name;
-    document.getElementById('filterType').value = 'Loan';
-    document.getElementById('filterFrom').value = '';
-    document.getElementById('filterTo').value = '';
-    applyFilter();
-    document.getElementById('historyCard').scrollIntoView({ behavior: 'smooth' });
-  }
-
-  function quickSettle(name, amount, isReceive) {
-    setType('Loan');
-    document.getElementById('entriesContainer').innerHTML = "";
-    addEntryRow();
-
-    const row = document.querySelector('#entriesContainer .entry-row');
-    row.querySelector('.f-source').value = name;
-    row.querySelector('.f-amount').value = amount;
-    row.querySelector('.f-mode').value = isReceive ? "Loan Returned (UPI)" : "Repaid Loan (UPI)";
-    row.querySelector('.f-notes').value = "Loan Settlement";
-    row.querySelector('.f-mode').focus();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function loadData(withOverlay = false) {
-    if (withOverlay) showLoader("⏳ Please wait");
-    document.getElementById('txList').innerHTML = "<div style='color:#64748b; font-size:13px; padding:10px 0;'>⏳ Fetching latest data...</div>";
-    
-    const minDelay = withOverlay ? new Promise(r => setTimeout(r, LOADER_DURATION)) : Promise.resolve();
-    const req = fetch(SCRIPT_URL).then(res => res.json());
-
-    Promise.all([req, minDelay])
-      .then(([data]) => {
-        if (withOverlay) hideLoader();
-        applyPayloadToUI(data);
-      })
-      .catch(err => {
-        if (withOverlay) hideLoader();
-        document.getElementById('txList').innerHTML = "<div style='color:#dc2626; font-size:13px;'>⚠️ Failed to load data. Check internet connection or Apps Script deployment.</div>";
-        showToast("⚠️ Failed to sync data", "error");
-      });
-  }
-
-  function setThisMonth() {
-    const now = new Date();
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    const offset = firstDay.getTimezoneOffset();
-    const localFirst = new Date(firstDay.getTime() - (offset * 60 * 1000)).toISOString().split('T')[0];
-    
-    document.getElementById('filterFrom').value = localFirst;
-    document.getElementById('filterTo').value = getTodayISO();
-    applyFilter();
-  }
-
-  function resetFilter() {
-    document.getElementById('filterFrom').value = "";
-    document.getElementById('filterTo').value = "";
-    document.getElementById('filterType').value = "ALL";
-    document.getElementById('searchInput').value = "";
-    applyFilter();
-  }
-
-  function applyFilter() {
-    const fromDate = document.getElementById('filterFrom').value;
-    const toDate = document.getElementById('filterTo').value;
-    const fType = document.getElementById('filterType').value;
-    const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
-
-    let pInc = 0;
-    let pExp = 0;
-    let pFood = 0;
-
-    const filtered = allTransactions.filter(item => {
-      if (fromDate && item.date < fromDate) return false;
-      if (toDate && item.date > toDate) return false;
-
-      if (fType === 'Income' && item.type !== 'Income') return false;
-      if (fType === 'Expense' && item.type !== 'Expense') return false;
-      if (fType === 'Transfer' && item.type !== 'Transfer') return false;
-      if (fType === 'Loan' && item.type !== 'Loan') return false;
-      if (fType === 'Food' && (item.type !== 'Expense' || !isFoodExpense(item.source))) return false;
-
-      if (searchQuery) {
-        const srcMatch = String(item.source || "").toLowerCase().includes(searchQuery);
-        const noteMatch = String(item.notes || "").toLowerCase().includes(searchQuery);
-        const amtMatch = String(item.amount || "").includes(searchQuery);
-        const modeMatch = String(item.mode || "").toLowerCase().includes(searchQuery);
-        if (!srcMatch && !noteMatch && !amtMatch && !modeMatch) return false;
-      }
-
-      return true;
-    });
-
-    filtered.forEach(item => {
-      if (item.type === 'Income') pInc += Number(item.amount);
-      if (item.type === 'Expense') {
-        pExp += Number(item.amount);
-        if (isFoodExpense(item.source)) {
-          pFood += Number(item.amount);
-        }
-      }
-    });
-
-    document.getElementById('periodInc').innerText = formatINR(pInc);
-    document.getElementById('periodExp').innerText = formatINR(pExp);
-    document.getElementById('periodFood').innerText = formatINR(pFood);
-
-    renderTransactions(filtered);
-  }
-
-  function extractDriveFileId(url) {
-    if (!url) return null;
-    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    return match ? match[1] : null;
-  }
-
-  function openBillViewer(billUrl, title) {
-    if (!billUrl) return;
-    document.getElementById('billViewerTitle').innerText = "🧾 Bill Receipt: " + title;
-    document.getElementById('billDirectPrintLink').href = billUrl;
-
-    const imgEl = document.getElementById('billPreviewImg');
-    const frameEl = document.getElementById('billPreviewFrame');
-    const fileId = extractDriveFileId(billUrl);
-
-    imgEl.classList.add('hidden');
-    frameEl.classList.add('hidden');
-
-    if (fileId) {
-      imgEl.onload = function() {
-        imgEl.classList.remove('hidden');
-        frameEl.classList.add('hidden');
-      };
-      imgEl.onerror = function() {
-        imgEl.classList.add('hidden');
-        frameEl.src = `https://drive.google.com/file/d/${fileId}/preview`;
-        frameEl.classList.remove('hidden');
-      };
-      imgEl.src = `https://lh3.googleusercontent.com/d/${fileId}`;
-    } else {
-      frameEl.src = billUrl;
-      frameEl.classList.remove('hidden');
-    }
-
-    document.getElementById('billViewerModal').classList.remove('hidden');
-  }
-
-  function closeBillViewer() {
-    document.getElementById('billPreviewImg').src = "";
-    document.getElementById('billPreviewFrame').src = "";
-    document.getElementById('billViewerModal').classList.add('hidden');
-  }
-
-  function renderTransactions(list) {
-    const container = document.getElementById('txList');
-    if (!list || list.length === 0) {
-      container.innerHTML = "<div style='color:#64748b; font-size:13px; padding:10px 0;'>🔍 No matching transactions found.</div>";
-      return;
-    }
-
-    container.innerHTML = list.map(item => {
-      let amtClass = 'inc-text';
-      let prefix = '+';
-      if (item.type === 'Expense') {
-        amtClass = 'exp-text';
-        prefix = '-';
-      } else if (item.type === 'Transfer') {
-        amtClass = 'trn-text';
-        prefix = '⇄ ';
-      } else if (item.type === 'Loan') {
-        amtClass = 'lon-text';
-        const isOut = item.mode.startsWith('Gave Loan') || item.mode.startsWith('Repaid Loan');
-        prefix = isOut ? '↗ ' : '↙ ';
-      }
-
-      const foodTag = (item.type === 'Expense' && isFoodExpense(item.source)) 
-        ? `<span class="food-badge">🍔 FOOD</span>` : '';
-      const loanTag = (item.type === 'Loan') 
-        ? `<span class="loan-badge">🤝 LOAN</span>` : '';
-      const billBtn = item.billUrl 
-        ? `<button type="button" class="bill-link-btn" onclick="openBillViewer('${item.billUrl}', '${item.source.replace(/'/g, "\\'")}')">📎 View / Print Bill</button>` 
-        : '';
-
-      return `
-        <div class="tx-item">
-          <div class="tx-left">
-            <span class="tx-source">${item.source} <span class="badge">${item.mode}</span>${foodTag}${loanTag}</span>
-            <span class="tx-meta">
-              <span>📅 ${item.date} ${item.notes ? '• 📝 ' + item.notes : ''}</span>
-              ${billBtn}
-            </span>
-          </div>
-          <div class="tx-right">
-            <div class="tx-amt ${amtClass}">
-              ${prefix}${formatINR(item.amount)}
+    <!-- LOGIN OVERLAY -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-card">
+            <div class="login-header">LOGIN</div>
+            <div class="login-body">
+                <div class="field-group">
+                    <label>USERNAME *</label>
+                    <input type="text" id="loginUser" placeholder="ENTER USERNAME" autocomplete="off" onkeydown="handleLoginKeydown(event, 'loginPass')">
+                </div>
+                <div class="field-group">
+                    <label>PASSWORD *</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPass" placeholder="ENTER PASSWORD" onkeydown="handleLoginSubmitKey(event)">
+                        <button type="button" id="toggleEyeBtn" class="eye-btn" title="HOLD TO VIEW PASSWORD">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="forgot-link-wrap">
+                    <button type="button" class="forgot-link" onclick="triggerForgotPassword()">FORGOT PASSWORD?</button>
+                </div>
+                <div id="loginError" class="login-error">INVALID USERNAME OR PASSWORD!</div>
+                <button type="button" id="btnLogin" class="btn-login" onclick="verifyLogin()">LOGIN</button>
             </div>
-            <button type="button" class="edit-btn" onclick="openEditModal(${item.rowNumber})">✏️ Edit</button>
-            <button type="button" class="del-btn" onclick="handleDelete(this, ${item.rowNumber})">🗑️ Delete</button>
-          </div>
         </div>
-      `;
-    }).join('');
-  }
+    </div>
 
-  function printDateRangeReport() {
-    const fromDate = document.getElementById('filterFrom').value;
-    const toDate = document.getElementById('filterTo').value;
-    const dateLabel = (fromDate && toDate)
-      ? (fromDate === toDate ? fromDate : `${fromDate} to ${toDate}`)
-      : (fromDate ? `From ${fromDate}` : (toDate ? `Up to ${toDate}` : "All Dates"));
+    <!-- APP CONTENT -->
+    <div id="appContainer" style="display: none;">
+        <div class="header-bar">
+            <div class="header-title-wrap">
+                <span>FEROKE HANTEX</span>
+                <span id="bgSyncIndicator" class="sync-pill">SYNCING...</span>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="btnOfflineSync" class="hdr-btn hdr-btn-sync" onclick="syncOfflineBills()">SYNC OFFLINE (<span id="offlineCount">0</span>)</button>
+                <button type="button" class="hdr-btn" onclick="openDailyReportModal()">SALES REPORT</button>
+                <button type="button" class="hdr-btn" onclick="openStockModal()">+ ADD PRODUCT</button>
+                <button type="button" class="hdr-btn hdr-btn-logout" onclick="logoutApp()">LOGOUT</button>
+            </div>
+        </div>
 
-    const chronoTx = [...allTransactions].reverse();
+        <div class="main-wrapper">
+            <!-- SECTION 1: ADD PRODUCT (BARCODE FIRST, THEN ITEM) -->
+            <div class="section-card">
+                <div class="section-header">
+                    <span>ADD PRODUCT</span>
+                </div>
+                <div class="add-product-body">
+                    <div class="field-group" id="barcodeFieldWrapper">
+                        <label>ENTER / SCAN BARCODE *</label>
+                        <input type="text" id="inBarcode" class="barcode-input" placeholder="SCAN OR SELECT BARCODE" autocomplete="off"
+                               onfocus="showBarcodeList()" oninput="onBarcodeInput()" onkeydown="handleBarcodeKeydown(event)">
+                        <div id="barcodeDropdownList" class="item-dropdown-list"></div>
+                    </div>
 
-    let upiOpen = 0, cashOpen = 0;
-    let upiInList = [], upiOutList = [];
-    let cashInList = [], cashOutList = [];
-    let periodRows = [];
+                    <div class="field-group" id="itemFieldWrapper">
+                        <label>ITEM *</label>
+                        <input type="text" id="inItem" placeholder="SELECT ITEM" autocomplete="off"
+                               onfocus="showItemList()" oninput="filterItemList()" onkeydown="handleItemKeydown(event)">
+                        <div id="itemDropdownList" class="item-dropdown-list"></div>
+                    </div>
 
-    chronoTx.forEach(item => {
-      const amt = Number(item.amount) || 0;
-      let upiDelta = 0;
-      let cashDelta = 0;
+                    <div class="field-group">
+                        <label>SALE RATE *</label>
+                        <input type="number" id="inRate" placeholder="0.00" step="any" onkeydown="handleRateEnter(event)">
+                    </div>
 
-      if (item.type === 'Income') {
-        if (item.mode === 'UPI') upiDelta = amt;
-        if (item.mode === 'Cash') cashDelta = amt;
-      } else if (item.type === 'Expense') {
-        if (item.mode === 'UPI') upiDelta = -amt;
-        if (item.mode === 'Cash') cashDelta = -amt;
-      } else if (item.type === 'Transfer') {
-        if (item.mode === 'Cash to UPI') { cashDelta = -amt; upiDelta = amt; }
-        if (item.mode === 'UPI to Cash') { upiDelta = -amt; cashDelta = amt; }
-      } else if (item.type === 'Loan') {
-        if (item.mode === 'Took Loan (UPI)' || item.mode === 'Loan Returned (UPI)') upiDelta = amt;
-        if (item.mode === 'Gave Loan (UPI)' || item.mode === 'Repaid Loan (UPI)') upiDelta = -amt;
-        if (item.mode === 'Took Loan (Cash)' || item.mode === 'Loan Returned (Cash)') cashDelta = amt;
-        if (item.mode === 'Gave Loan (Cash)' || item.mode === 'Repaid Loan (Cash)') cashDelta = -amt;
-      }
+                    <div class="field-group">
+                        <label>QUANTITY</label>
+                        <select id="inQtySelect" onkeydown="handleEnterNav(event, 'inDiscount')">
+                            <script>
+                                for(let i=1; i<=20; i++) document.write(`<option value="${i}">${i}</option>`);
+                            </script>
+                        </select>
+                        <input type="number" id="inQtyInput" value="2" step="any" placeholder="QTY" style="display: none;" onkeydown="handleEnterNav(event, 'inDiscount')">
+                    </div>
 
-      if (fromDate && item.date < fromDate) {
-        upiOpen += upiDelta;
-        cashOpen += cashDelta;
-      } else if (!toDate || item.date <= toDate) {
-        periodRows.push(item);
-        if (upiDelta > 0) upiInList.push(upiDelta);
-        if (upiDelta < 0) upiOutList.push(Math.abs(upiDelta));
-        if (cashDelta > 0) cashInList.push(cashDelta);
-        if (cashDelta < 0) cashOutList.push(Math.abs(cashDelta));
-      }
-    });
+                    <div class="field-group">
+                        <label>Reb Or Dis</label>
+                        <input type="text" id="inDiscount" placeholder="%" onkeydown="handleDiscountEnter(event)">
+                    </div>
 
-    const sumArr = arr => arr.reduce((a, b) => a + b, 0);
-    const fmtExpression = arr => {
-      if (arr.length === 0) return "₹0";
-      const total = sumArr(arr);
-      if (arr.length === 1) return formatINR(total);
-      return `${arr.join(" + ")} = <strong>${formatINR(total)}</strong>`;
-    };
+                    <button type="button" class="btn-add" onclick="addProductToCart()">ADD</button>
+                </div>
+            </div>
 
-    const upiTotalIn = sumArr(upiInList);
-    const upiTotalOut = sumArr(upiOutList);
-    const upiClose = upiOpen + upiTotalIn - upiTotalOut;
+            <!-- SECTION 2: PRODUCTS IN CART -->
+            <div class="section-card">
+                <div class="section-header">PRODUCTS IN CART 🛒</div>
+                <div class="table-responsive">
+                    <table id="cartTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>ITEM</th>
+                                <th>BARCODE</th>
+                                <th>SALE RATE</th>
+                                <th>SALE QTY</th>
+                                <th>GROSS VAL</th>
+                                <th>DIS (%)</th>
+                                <th>DIS AMT</th>
+                                <th>NET AMOUNT</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartBody">
+                            <tr id="emptyRow">
+                                <td colspan="10" style="color: #888; padding: 20px;">NO PRODUCTS ADDED TO CART</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-    const cashTotalIn = sumArr(cashInList);
-    const cashTotalOut = sumArr(cashOutList);
-    const cashClose = cashOpen + cashTotalIn - cashTotalOut;
+            <!-- SECTION 3: BILL SUMMARY & PAYMENT -->
+            <div class="section-card">
+                <div class="section-header">BILL SUMMARY</div>
+                <div class="bottom-grid">
+                    <div class="payment-box">
+                        <div class="two-col-row">
+                            <div class="field-group">
+                                <label>PAYMENT METHOD *</label>
+                                <select id="paymentMethod">
+                                    <option value="CASH" selected>CASH</option>
+                                    <option value="UPI">UPI</option>
+                                </select>
+                            </div>
+                            <div class="field-group">
+                                <label>SALE DATE *</label>
+                                <input type="date" id="saleDate">
+                            </div>
+                        </div>
 
-    const txRowsHtml = periodRows.map(tx => `
-      <tr>
-        <td>${tx.date}</td>
-        <td>${tx.type}</td>
-        <td>${tx.source}</td>
-        <td>${tx.mode}</td>
-        <td>${tx.notes || "-"}</td>
-        <td class="p-num">${formatINR(tx.amount)}</td>
-      </tr>
-    `).join('');
+                        <div class="two-col-row">
+                            <div class="field-group">
+                                <label>CUSTOMER NAME</label>
+                                <input type="text" id="customerName" value="HANTEX" placeholder="HANTEX">
+                            </div>
+                            <div class="field-group">
+                                <label>BILL NUMBER</label>
+                                <input type="text" id="billNumber" placeholder="KDFK-100">
+                            </div>
+                        </div>
 
-    const printHtml = `
-      <div class="p-header">
-        <h2>Ashik's Personal Finance Statement</h2>
-        <p>Period: <strong>${dateLabel}</strong> • Generated on: ${getTodayISO()}</p>
-      </div>
+                        <div class="two-col-row">
+                            <div class="field-group">
+                                <label>CUSTOMER PHONE</label>
+                                <input type="tel" id="customerPhone" maxlength="10" inputmode="numeric" placeholder="MOBILE NO" oninput="enforceTenDigitPhone(this)">
+                            </div>
+                            <div class="field-group">
+                                <label>CUSTOMER GST (OPTIONAL)</label>
+                                <input type="text" id="customerGst" placeholder="GSTIN">
+                            </div>
+                        </div>
 
-      <table class="p-table">
-        <thead>
-          <tr>
-            <th>Account</th>
-            <th>Date</th>
-            <th class="p-num">Opening Balance</th>
-            <th>Total Income (Inflow)</th>
-            <th>Total Expense (Outflow)</th>
-            <th class="p-num">Closing Balance</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>UPI / Bank</strong></td>
-            <td>${dateLabel}</td>
-            <td class="p-num">${formatINR(upiOpen)}</td>
-            <td><div class="p-breakdown">${fmtExpression(upiInList)}</div></td>
-            <td><div class="p-breakdown">${fmtExpression(upiOutList)}</div></td>
-            <td class="p-num">${formatINR(upiClose)}</td>
-          </tr>
-          <tr>
-            <td><strong>Cash in Hand</strong></td>
-            <td>${dateLabel}</td>
-            <td class="p-num">${formatINR(cashOpen)}</td>
-            <td><div class="p-breakdown">${fmtExpression(cashInList)}</div></td>
-            <td><div class="p-breakdown">${fmtExpression(cashOutList)}</div></td>
-            <td class="p-num">${formatINR(cashClose)}</td>
-          </tr>
-        </tbody>
-      </table>
+                        <div class="field-group">
+                            <label>AMOUNT RECEIVED</label>
+                            <input type="number" id="givenAmount" placeholder="0.00" step="any">
+                        </div>
+                    </div>
 
-      <h4 style="margin: 0 0 8px; font-size: 13px; color: #0f172a;">Detailed Transactions (${periodRows.length})</h4>
-      <table class="p-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th>Source / Person</th>
-            <th>Mode / Action</th>
-            <th>Notes</th>
-            <th class="p-num">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${txRowsHtml || '<tr><td colspan="6" style="text-align:center;">No transactions in selected date range.</td></tr>'}
-        </tbody>
-      </table>
-    `;
+                    <div>
+                        <table class="summary-table">
+                            <tr>
+                                <td class="summary-label">TOTAL AMOUNT</td>
+                                <td class="summary-val" id="sumGross">0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="summary-label">DISCOUNT AMOUNT</td>
+                                <td class="summary-val" id="sumDiscount">0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="summary-label">NET AMOUNT</td>
+                                <td class="summary-val" id="sumNet">0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="summary-label">ROUND OFF</td>
+                                <td class="summary-val" id="sumRoundOff">0.00</td>
+                            </tr>
+                            <tr class="invoice-row">
+                                <td class="summary-label" style="background-color: #e6f4ea; color: #137333;">INVOICE AMOUNT</td>
+                                <td class="summary-val" id="sumInvoice">0.00</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
 
-    document.getElementById('printArea').innerHTML = printHtml;
-    runWithLoader("⏳ Please wait", LOADER_DURATION, () => {
-      window.print();
-    });
-  }
+                <div class="action-footer">
+                    <button type="button" id="btnSave" class="btn-create" onclick="createAndSaveBill()">SAVE</button>
+                    <button type="button" class="btn-clear" onclick="clearAll()">CLEAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-  function updateEditModeOptions(selectedMode = null) {
-    const type = document.getElementById('editType').value;
-    const cfg = getRowConfig(type);
-    const modeSelect = document.getElementById('editMode');
-    const sourceInput = document.getElementById('editSource');
-    const editBillGroup = document.getElementById('editBillGroup');
+    <!-- SALES REPORT MODAL (FROM DATE TO TO DATE + BILL NO + REPRINT + DOUBLE-CONFIRM DELETE) -->
+    <div id="dailyReportModal" class="modal-overlay">
+        <div class="feature-modal-box">
+            <div class="feature-modal-header">
+                <span>SALES REPORT</span>
+                <button type="button" class="btn-del" onclick="closeFeatureModal('dailyReportModal')">X</button>
+            </div>
+            <div class="report-date-bar">
+                <div class="field-group">
+                    <label>FROM DATE</label>
+                    <input type="date" id="reportFromDateInput">
+                </div>
+                <div class="field-group">
+                    <label>TO DATE</label>
+                    <input type="date" id="reportToDateInput">
+                </div>
+                <button type="button" class="btn-add" onclick="fetchDailyReport()">GET REPORT</button>
+            </div>
+            <div id="reportResultArea" class="report-grid">
+                <div class="report-card"><h4>TOTAL BILLS</h4><div id="repBills">0</div></div>
+                <div class="report-card"><h4>CASH SALES</h4><div id="repCash">₹ 0.00</div></div>
+                <div class="report-card"><h4>UPI SALES</h4><div id="repUpi">₹ 0.00</div></div>
+                <div class="report-card" style="background:#e6f4ea;"><h4>TOTAL SALES</h4><div id="repTotal">₹ 0.00</div></div>
+            </div>
 
-    document.getElementById('editModeLabel').innerText = cfg.modeLabel;
-    document.getElementById('editSourceLabel').innerText = cfg.sourceLabel;
-    modeSelect.innerHTML = cfg.modeOptions;
-    sourceInput.setAttribute('list', cfg.listId);
-    editBillGroup.classList.toggle('hidden', type !== 'Expense');
+            <div style="margin-top: 18px;">
+                <div style="font-size: 12px; font-weight: bold; color: #0b5394; margin-bottom: 8px;">BILLS IN SELECTED DATE RANGE (NEWEST FIRST):</div>
+                <div class="table-responsive" style="max-height: 310px; border: 1px solid #d0d7de; border-radius: 4px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 6%;">#</th>
+                                <th style="width: 14%;">BILL NO</th>
+                                <th style="width: 13%;">DATE</th>
+                                <th style="width: 30%; text-align: left;">ITEMS</th>
+                                <th style="width: 10%;">MODE</th>
+                                <th style="width: 12%;">AMOUNT</th>
+                                <th style="width: 15%;">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportBillsListBody">
+                            <tr><td colspan="7" style="color: #888;">NO BILLS FOUND</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    if (selectedMode) {
-      modeSelect.value = selectedMode;
-    }
-  }
+    <!-- ADD PRODUCT / UPDATE BARCODE PRICE LIST MODAL -->
+    <div id="stockModal" class="modal-overlay">
+        <div class="feature-modal-box" style="width: 480px;">
+            <div class="feature-modal-header">
+                <span>ADD PRODUCT TO PRICE LIST</span>
+                <button type="button" class="btn-del" onclick="closeFeatureModal('stockModal')">X</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="field-group">
+                    <label>BARCODE *</label>
+                    <input type="text" id="stkBarcode" placeholder="SCAN OR ENTER BARCODE" autocomplete="off" oninput="checkExistingStockForModal()">
+                </div>
+                <div class="field-group">
+                    <label>ITEM NAME *</label>
+                    <input type="text" id="stkItem" list="stockItemsDatalist" placeholder="SELECT OR TYPE ITEM NAME" autocomplete="off" oninput="checkExistingStockForModal()">
+                    <datalist id="stockItemsDatalist">
+                        <option value="BEDSHEET"><option value="DHOTI"><option value="HANDKERCHIEF">
+                        <option value="KAILI"><option value="PILLOW"><option value="SAREE">
+                        <option value="SET MUNDU"><option value="SHIRTING"><option value="THORTHU"><option value="TOWEL">
+                    </datalist>
+                </div>
+                <div class="field-group">
+                    <label>SALE RATE *</label>
+                    <input type="number" id="stkRate" placeholder="0.00" step="any">
+                </div>
 
-  function openEditModal(rowNumber) {
-    const tx = allTransactions.find(item => item.rowNumber === rowNumber);
-    if (!tx) return;
+                <div id="existingStockMatchesBox" class="existing-stock-box">
+                    <div class="existing-stock-title" id="existingStockMatchesHeader">EXISTING ITEMS IN STOCK LIST:</div>
+                    <div id="existingStockMatchesList"></div>
+                </div>
 
-    document.getElementById('editRowNumber').value = tx.rowNumber;
-    document.getElementById('editDate').value = tx.date;
-    document.getElementById('editType').value = tx.type;
-    
-    updateEditModeOptions(tx.mode);
-    
-    document.getElementById('editSource').value = tx.source;
-    document.getElementById('editAmount').value = tx.amount;
-    document.getElementById('editNotes').value = tx.notes || "";
-    document.getElementById('editBillFile').value = "";
+                <button type="button" class="btn-create" onclick="saveNewStockToSheet()">SAVE PRODUCT</button>
+            </div>
+        </div>
+    </div>
 
-    document.getElementById('editModal').classList.remove('hidden');
-  }
+    <!-- CENTER POPUP MODAL -->
+    <div id="customModal" class="modal-overlay" style="z-index: 10005;">
+        <div class="modal-box">
+            <div id="modalMessage" class="modal-msg"></div>
+            <div id="modalButtons" class="modal-btns"></div>
+        </div>
+    </div>
 
-  function closeEditModal() {
-    document.getElementById('editModal').classList.add('hidden');
-  }
+    <!-- SAVING / LOADING BLOCKING POPUP -->
+    <div id="savingOverlay" class="modal-overlay" style="z-index: 10006;">
+        <div class="modal-box">
+            <div class="spinner"></div>
+            <div id="savingOverlayText" class="modal-msg" style="margin-bottom: 0;">SAVING...</div>
+        </div>
+    </div>
 
-  function processBillFile(file) {
-    return new Promise((resolve) => {
-      if (!file) return resolve(null);
+    <!-- BILL PRINT & DOWNLOAD POPUP -->
+    <div id="billPrintModal" class="modal-overlay" style="z-index: 10004;">
+        <div class="bill-modal-box">
+            <div class="modal-msg no-print" style="margin-bottom: 10px; color: #137333;">BILL READY FOR PRINT!</div>
+            <div class="bill-preview-wrapper">
+                <div id="printableBillArea">
+                    <div>
+                        <div class="bill-main-title" id="billPrintMainTitle">Cash Sale-CASH(Kozhikode Regional Office)</div>
+                        <div class="bill-header-grid">
+                            <div id="billPrintCustomer">HANTEX</div>
+                            <div style="text-align: center;" id="billPrintBillNo">KDFK-100</div>
+                            <div style="text-align: center;" id="billPrintDate"></div>
+                            <div style="text-align: right;" id="billPrintTime"></div>
+                        </div>
+                        <div class="bill-cust-extra" id="billPrintExtraMeta"></div>
+                        <div class="bill-sub-shop">FEROKE HANTEX HOUSE</div>
 
-      if (file.type === 'application/pdf') {
-        const reader = new FileReader();
-        reader.onload = () => {
-          resolve({
-            base64: reader.result.split(',')[1],
-            name: file.name,
-            mime: file.type
-          });
-        };
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
-        return;
-      }
+                        <table class="bill-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 7%; text-align: left;">Slno.</th>
+                                    <th style="width: 28%; text-align: left;">Product</th>
+                                    <th style="width: 11%; text-align: center;">Qty</th>
+                                    <th style="width: 11%; text-align: right;">Rate</th>
+                                    <th style="width: 12%; text-align: right;">Value</th>
+                                    <th style="width: 11%; text-align: right;">Dis Amt</th>
+                                    <th style="width: 9%; text-align: right;">Reb Amt</th>
+                                    <th style="width: 11%; text-align: right;">Net</th>
+                                </tr>
+                            </thead>
+                            <tbody id="billPrintItemsBody"></tbody>
+                            <tfoot>
+                                <tr class="bill-totals-row">
+                                    <td></td>
+                                    <td style="text-align: left;">Totals</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td style="text-align: right;" id="billPrintTotalVal">0.00</td>
+                                    <td style="text-align: right;" id="billPrintTotalDis">0.00</td>
+                                    <td style="text-align: right;" id="billPrintTotalReb">0</td>
+                                    <td style="text-align: right;" id="billPrintTotalNet">0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="bill-exchange-note">Goods sold will not be exchanged after 7 days.</div>
+                    </div>
 
-      if (file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = new Image();
-          img.onload = () => {
-            const MAX_DIM = 800;
-            let width = img.width;
-            let height = img.height;
+                    <div>
+                        <div class="bill-words-row">
+                            <div id="billPrintWords">Rs.Zero Only /-</div>
+                            <div id="billPrintGrandTotal">0.00</div>
+                        </div>
+                        <div class="bill-saved-row">
+                            You have saved amount(Discount+Rebate) :- Rs. <span id="billPrintSavedAmt">0.00</span>/-
+                        </div>
+                        <div class="bill-thankyou-row">Thank You and visit again.....</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-btns no-print">
+                <button type="button" class="btn-print-bill" onclick="printBillNow()">PRINT BILL</button>
+                <button type="button" class="btn-download-bill" onclick="downloadBillPdf()">DOWNLOAD PDF</button>
+                <button type="button" id="btnCloseBillModal" class="modal-btn-cancel" onclick="closeBillModal()">CLOSE</button>
+            </div>
+        </div>
+    </div>
 
-            if (width > MAX_DIM || height > MAX_DIM) {
-              if (width > height) {
-                height = Math.round((height * MAX_DIM) / width);
-                width = MAX_DIM;
-              } else {
-                width = Math.round((width * MAX_DIM) / height);
-                height = MAX_DIM;
-              }
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoB-EhHEPUbFot_rSsdEMDqhMzo6gt2znWPn6yQYGkA__gIPnSEH0tijTap7ZgVUyXGg/exec";
+        const BASE_ITEMS_LIST = [
+            "BEDSHEET", "DHOTI", "HANDKERCHIEF", "KAILI", "PILLOW",
+            "SAREE", "SET MUNDU", "SHIRTING", "THORTHU", "TOWEL"
+        ];
+
+        let ITEMS_LIST = [...BASE_ITEMS_LIST];
+        let stockDatabase = {};
+        let BARCODES_LIST = [];
+        let currentNextBillNo = "KDFK-100";
+        let cartItems = [];
+        let currentReportBills = [];
+        
+        let filteredItems = [...ITEMS_LIST];
+        let highlightedIndex = 0;
+
+        let filteredBarcodes = [];
+        let highlightedBarcodeIndex = 0;
+        let lastBeepedBarcode = "";
+
+        // STRICT 10-DIGIT PHONE LIMIT
+        function enforceTenDigitPhone(inputEl) {
+            const digitsOnly = inputEl.value.replace(/\D/g, '').slice(0, 10);
+            if (inputEl.value !== digitsOnly) {
+                inputEl.value = digitsOnly;
+            }
+        }
+
+        // AUTO FULLSCREEN LOGIC
+        function requestAppFullscreen() {
+            try {
+                const elem = document.documentElement;
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    if (elem.requestFullscreen) {
+                        elem.requestFullscreen().catch(() => {});
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    } else if (elem.msRequestFullscreen) {
+                        elem.msRequestFullscreen();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function setupAutoFullscreen() {
+            requestAppFullscreen();
+            const triggerOnce = () => {
+                requestAppFullscreen();
+                document.removeEventListener('click', triggerOnce);
+                document.removeEventListener('keydown', triggerOnce);
+            };
+            document.addEventListener('click', triggerOnce);
+            document.addEventListener('keydown', triggerOnce);
+        }
+
+        // WEB AUDIO API BEEP GENERATOR
+        let audioCtx = null;
+        function playScanBeep(isFound = true) {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                if (isFound) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1250, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.11);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.11);
+                } else {
+                    const times = [0, 0.14];
+                    times.forEach((delay) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(1600, audioCtx.currentTime + delay);
+                        gain.gain.setValueAtTime(0.35, audioCtx.currentTime + delay);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.10);
+                        osc.start(audioCtx.currentTime + delay);
+                        osc.stop(audioCtx.currentTime + delay + 0.10);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function setBgSyncStatus(text, show = true) {
+            const el = document.getElementById('bgSyncIndicator');
+            if (!el) return;
+            el.innerText = text;
+            el.style.display = show ? 'inline-block' : 'none';
+        }
+
+        // Password Eye Logic
+        const eyeBtn = document.getElementById('toggleEyeBtn');
+        const passField = document.getElementById('loginPass');
+        eyeBtn.addEventListener('mousedown', (e) => { e.preventDefault(); passField.type = 'text'; });
+        eyeBtn.addEventListener('mouseup', () => { passField.type = 'password'; });
+        eyeBtn.addEventListener('mouseleave', () => { passField.type = 'password'; });
+        eyeBtn.addEventListener('touchstart', (e) => { e.preventDefault(); passField.type = 'text'; }, { passive: false });
+        eyeBtn.addEventListener('touchend', () => { passField.type = 'password'; });
+
+        function handleLoginKeydown(e, nextId) {
+            if (e.key === 'Enter') { e.preventDefault(); document.getElementById(nextId).focus(); }
+        }
+        function handleLoginSubmitKey(e) {
+            if (e.key === 'Enter') { e.preventDefault(); verifyLogin(); }
+        }
+
+        async function triggerForgotPassword() {
+            const confirmed = await showCenterConfirm("SEND PASSWORD RECOVERY MAIL TO REGISTERED EMAIL?");
+            if (!confirmed) return;
+            showLoading("SENDING MAIL...");
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: "forgot_password" })
+                });
+                const result = await res.json();
+                hideLoading();
+                if (result.status === "sent") {
+                    await showCenterAlert("PASSWORD DETAILS SENT TO YOUR REGISTERED EMAIL!", "loginPass");
+                } else {
+                    await showCenterAlert("FAILED TO SEND EMAIL!", "loginPass");
+                }
+            } catch (error) {
+                hideLoading();
+                await showCenterAlert("CONNECTION ERROR! TRY AGAIN.", "loginPass");
+            }
+        }
+
+        async function verifyLogin() {
+            requestAppFullscreen();
+            const userInput = document.getElementById('loginUser');
+            const passInput = document.getElementById('loginPass');
+            const errEl = document.getElementById('loginError');
+            const btnLogin = document.getElementById('btnLogin');
+
+            const user = userInput.value.trim();
+            const pass = passInput.value;
+            if (!user || !pass) {
+                errEl.innerText = "ENTER USERNAME AND PASSWORD!";
+                errEl.style.display = 'block';
+                return;
             }
 
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+            errEl.style.display = 'none';
+            btnLogin.disabled = true;
+            btnLogin.innerText = "LOGGING IN...";
 
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.55);
-            const cleanName = file.name.replace(/\.[^/.]+$/, "") + ".jpg";
-            resolve({
-              base64: compressedDataUrl.split(',')[1],
-              name: cleanName,
-              mime: 'image/jpeg'
-            });
-          };
-          img.onerror = () => resolve(null);
-          img.src = event.target.result;
-        };
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
-        return;
-      }
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: "login", username: user, password: pass })
+                });
+                const result = await response.json();
 
-      resolve(null);
-    });
-  }
-
-  document.getElementById('editForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const btn = document.getElementById('updateBtn');
-    const editType = document.getElementById('editType').value;
-    const editSource = document.getElementById('editSource').value.trim();
-    const editFile = document.getElementById('editBillFile').files[0];
-
-    btn.disabled = true;
-    showLoader("⏳ Please wait");
-
-    addNameToMemory(editSource, editType === 'Loan');
-    const fileData = await processBillFile(editFile);
-
-    const minDelay = new Promise(r => setTimeout(r, LOADER_DURATION));
-    const req = fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "edit",
-        rowNumber: document.getElementById('editRowNumber').value,
-        date: document.getElementById('editDate').value,
-        type: editType,
-        mode: document.getElementById('editMode').value,
-        source: editSource,
-        amount: document.getElementById('editAmount').value,
-        notes: document.getElementById('editNotes').value.trim(),
-        billBase64: fileData ? fileData.base64 : "",
-        billName: fileData ? fileData.name : "",
-        billMime: fileData ? fileData.mime : ""
-      })
-    }).then(res => res.json());
-
-    Promise.all([req, minDelay])
-    .then(([data]) => {
-      hideLoader();
-      btn.disabled = false;
-      closeEditModal();
-      if (data && data.transactions) applyPayloadToUI(data);
-      showToast("✅ Transaction updated!", "success");
-    })
-    .catch(err => {
-      hideLoader();
-      showToast("⚠️ Error updating transaction", "error");
-      btn.disabled = false;
-    });
-  });
-
-  function handleDelete(btn, rowNumber) {
-    if (!btn.classList.contains('confirm')) {
-      btn.classList.add('confirm');
-      btn.innerText = "⚠️ Sure?";
-      setTimeout(() => {
-        if (btn && btn.classList.contains('confirm') && !btn.disabled) {
-          btn.classList.remove('confirm');
-          btn.innerText = "🗑️ Delete";
+                if (result.status === "success") {
+                    sessionStorage.setItem("hantex_logged_in", "true");
+                    openAppScreenInstant();
+                } else {
+                    errEl.innerText = "INVALID USERNAME OR PASSWORD!";
+                    errEl.style.display = 'block';
+                    passInput.value = '';
+                    passInput.focus();
+                }
+            } catch (error) {
+                errEl.innerText = "CONNECTION ERROR! TRY AGAIN.";
+                errEl.style.display = 'block';
+            } finally {
+                btnLogin.disabled = false;
+                btnLogin.innerText = "LOGIN";
+            }
         }
-      }, 3000);
-      return;
-    }
 
-    btn.disabled = true;
-    showLoader("⏳ Please wait");
+        function openAppScreenInstant() {
+            const cachedStock = localStorage.getItem("hantex_stock_cache");
+            if (cachedStock) stockDatabase = JSON.parse(cachedStock);
+            currentNextBillNo = localStorage.getItem("hantex_next_bill") || "KDFK-100";
+            mergeStockItemsToDropdown();
 
-    const minDelay = new Promise(r => setTimeout(r, LOADER_DURATION));
-    const req = fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "delete",
-        rowNumber: rowNumber
-      })
-    }).then(res => res.json());
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('saleDate').valueAsDate = new Date();
+            setDefaultBillMeta();
+            updateOfflineBadge();
+            
+            document.getElementById('inBarcode').focus();
+            syncInitDataInBackground();
+        }
 
-    Promise.all([req, minDelay])
-    .then(([data]) => {
-      hideLoader();
-      if (data && data.transactions) applyPayloadToUI(data);
-      showToast("🗑️ Entry deleted!", "info");
-    })
-    .catch(err => {
-      hideLoader();
-      showToast("⚠️ Error deleting transaction", "error");
-      btn.disabled = false;
-      btn.classList.remove('confirm');
-      btn.innerText = "🗑️ Delete";
-    });
-  }
+        async function syncInitDataInBackground() {
+            setBgSyncStatus("SYNCING...", true);
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: "get_init_data" })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    if (data.nextBillNo) {
+                        currentNextBillNo = data.nextBillNo;
+                        localStorage.setItem("hantex_next_bill", currentNextBillNo);
+                        if (cartItems.length === 0) {
+                            document.getElementById('billNumber').value = currentNextBillNo;
+                        }
+                    }
+                    if (data.stock) {
+                        stockDatabase = data.stock;
+                        localStorage.setItem("hantex_stock_cache", JSON.stringify(stockDatabase));
+                        mergeStockItemsToDropdown();
+                    }
+                }
+            } catch (e) {
+            } finally {
+                setBgSyncStatus("", false);
+            }
+        }
 
-  document.getElementById('txForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const btn = document.getElementById('saveBtn');
-    const rows = document.querySelectorAll('#entriesContainer .entry-row');
-    const entries = [];
+        function logoutApp() {
+            sessionStorage.removeItem("hantex_logged_in");
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginPass').value = '';
+            document.getElementById('loginOverlay').style.display = 'flex';
+            document.getElementById('loginUser').focus();
+        }
 
-    showLoader("⏳ Please wait");
-    btn.disabled = true;
+        function mergeStockItemsToDropdown() {
+            const set = new Set(BASE_ITEMS_LIST);
+            Object.values(stockDatabase).forEach(s => {
+                if (s.item) set.add(s.item.toUpperCase());
+            });
+            ITEMS_LIST = Array.from(set).sort();
+            filteredItems = [...ITEMS_LIST];
+            BARCODES_LIST = Object.keys(stockDatabase).sort();
+        }
 
-    for (const row of rows) {
-      const sourceVal = row.querySelector('.f-source').value.trim();
-      const amountVal = row.querySelector('.f-amount').value;
-      const billInput = row.querySelector('.f-bill');
-      const billFile = (currentType === 'Expense' && billInput && billInput.files[0]) ? billInput.files[0] : null;
+        function setDefaultBillMeta() {
+            document.getElementById('customerName').value = 'HANTEX';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('customerGst').value = '';
+            document.getElementById('billNumber').value = currentNextBillNo;
+        }
 
-      if (sourceVal && Number(amountVal) > 0) {
-        addNameToMemory(sourceVal, currentType === 'Loan');
-        const fileData = await processBillFile(billFile);
-        entries.push({
-          date: row.querySelector('.f-date').value,
-          type: currentType,
-          source: sourceVal,
-          mode: row.querySelector('.f-mode').value,
-          amount: amountVal,
-          notes: row.querySelector('.f-notes').value.trim(),
-          billBase64: fileData ? fileData.base64 : "",
-          billName: fileData ? fileData.name : "",
-          billMime: fileData ? fileData.mime : ""
+        function incrementLocalBillNo(billStr) {
+            const match = billStr.match(/^(.*?)(\d+)$/);
+            if (match) {
+                const prefix = match[1];
+                const nextNum = parseInt(match[2], 10) + 1;
+                currentNextBillNo = prefix + nextNum;
+                localStorage.setItem("hantex_next_bill", currentNextBillNo);
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            const itemWrapper = document.getElementById('itemFieldWrapper');
+            if (itemWrapper && !itemWrapper.contains(e.target)) {
+                document.getElementById('itemDropdownList').style.display = 'none';
+            }
+            const barcodeWrapper = document.getElementById('barcodeFieldWrapper');
+            if (barcodeWrapper && !barcodeWrapper.contains(e.target)) {
+                document.getElementById('barcodeDropdownList').style.display = 'none';
+            }
         });
-      }
+
+        // BARCODE DROPDOWN & AUTO-FILL LOGIC
+        function renderBarcodeDropdown() {
+            const dropdown = document.getElementById('barcodeDropdownList');
+            dropdown.innerHTML = '';
+
+            if (filteredBarcodes.length === 0) {
+                dropdown.style.display = 'none';
+                return;
+            }
+
+            const displaySlice = filteredBarcodes.slice(0, 60);
+            displaySlice.forEach((code, index) => {
+                const info = stockDatabase[code];
+                const div = document.createElement('div');
+                div.className = 'item-option' + (index === highlightedBarcodeIndex ? ' highlighted' : '');
+                div.innerHTML = `<span>${code}</span><span class="barcode-sub-info">${info.item} - ₹${info.rate}</span>`;
+                div.onmousedown = function(e) {
+                    e.preventDefault();
+                    selectBarcodeFromDropdown(code);
+                };
+                dropdown.appendChild(div);
+            });
+
+            dropdown.style.display = 'block';
+        }
+
+        function showBarcodeList() {
+            const val = document.getElementById('inBarcode').value.trim().toUpperCase();
+            if (val === "") {
+                filteredBarcodes = [...BARCODES_LIST];
+            } else {
+                const starts = BARCODES_LIST.filter(b => b.startsWith(val));
+                const contains = BARCODES_LIST.filter(b => !b.startsWith(val) && b.includes(val));
+                filteredBarcodes = [...starts, ...contains];
+            }
+            highlightedBarcodeIndex = 0;
+            renderBarcodeDropdown();
+        }
+
+        function onBarcodeInput() {
+    const inputEl = document.getElementById('inBarcode');
+    const code = inputEl.value.trim().toUpperCase();
+    showBarcodeList();
+
+    if (code === "") {
+        inputEl.classList.remove('barcode-not-found');
+        return;
     }
 
-    if (entries.length === 0) {
-      hideLoader();
-      btn.disabled = false;
-      return;
+    if (applyBarcodeMatch(code, false)) {
+        inputEl.classList.remove('barcode-not-found');
+        return;
     }
 
-    const minDelay = new Promise(r => setTimeout(r, LOADER_DURATION));
-    const req = fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "add_batch",
-        entries: entries
-      })
-    }).then(res => res.json());
+    const isPartialMatch = BARCODES_LIST.some(b => b.startsWith(code));
 
-    Promise.all([req, minDelay])
-    .then(([data]) => {
-      hideLoader();
-      document.getElementById('entriesContainer').innerHTML = "";
-      addEntryRow();
-      btn.disabled = false;
-      updateRowControls();
-      if (data && data.transactions) applyPayloadToUI(data);
-      showToast(`✅ ${entries.length} ${entries.length > 1 ? 'entries' : 'entry'} saved!`, "success");
-      const firstSource = document.querySelector('#entriesContainer .f-source');
-      if (firstSource) firstSource.focus();
-    })
-    .catch(err => {
-      hideLoader();
-      showToast("⚠️ Error saving transaction(s)", "error");
-      btn.disabled = false;
-      updateRowControls();
-    });
-  });
+    if (!isPartialMatch) {
+        inputEl.classList.add('barcode-not-found');
+        playScanBeep(false);
+    } else {
+        inputEl.classList.remove('barcode-not-found');
+    }
+}
 
-  addEntryRow();
-  checkAuthSession();
-</script>
+        function applyBarcodeMatch(code, forceBeep = false) {
+            if (code && stockDatabase[code]) {
+                const prod = stockDatabase[code];
+                document.getElementById('inItem').value = prod.item;
+                document.getElementById('inRate').value = prod.rate;
+
+                const qtySelect = document.getElementById('inQtySelect');
+                const qtyInput = document.getElementById('inQtyInput');
+                if (prod.item === 'SHIRTING' || prod.item.includes('SHIRTING')) {
+                    qtySelect.style.display = 'none';
+                    qtyInput.style.display = 'block';
+                    qtyInput.value = '2';
+                } else {
+                    qtyInput.style.display = 'none';
+                    qtySelect.style.display = 'block';
+                    qtySelect.value = '1';
+                }
+
+                if (forceBeep || lastBeepedBarcode !== code) {
+                    playScanBeep(true);
+                    lastBeepedBarcode = code;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        function selectBarcodeFromDropdown(code) {
+            document.getElementById('inBarcode').value = code;
+            document.getElementById('barcodeDropdownList').style.display = 'none';
+            applyBarcodeMatch(code, true);
+            const rateEl = document.getElementById('inRate');
+            rateEl.focus();
+            rateEl.select();
+        }
+
+        function handleBarcodeKeydown(e) {
+            const dropdown = document.getElementById('barcodeDropdownList');
+            const maxVisible = Math.min(filteredBarcodes.length, 60);
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (dropdown.style.display === 'none') {
+                    showBarcodeList();
+                } else if (maxVisible > 0) {
+                    highlightedBarcodeIndex = (highlightedBarcodeIndex + 1) % maxVisible;
+                    renderBarcodeDropdown();
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (maxVisible > 0) {
+                    highlightedBarcodeIndex = (highlightedBarcodeIndex - 1 + maxVisible) % maxVisible;
+                    renderBarcodeDropdown();
+                }
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                const typedCode = document.getElementById('inBarcode').value.trim().toUpperCase();
+
+                if (typedCode && stockDatabase[typedCode]) {
+                    selectBarcodeFromDropdown(typedCode);
+                    return;
+                }
+
+                if (dropdown.style.display !== 'none' && maxVisible > 0) {
+                    selectBarcodeFromDropdown(filteredBarcodes[highlightedBarcodeIndex]);
+                    return;
+                }
+
+                dropdown.style.display = 'none';
+                if (typedCode) {
+                    playScanBeep(false);
+                    lastBeepedBarcode = typedCode;
+                }
+                const itemEl = document.getElementById('inItem');
+                itemEl.focus();
+                itemEl.select();
+            } else if (e.key === 'Escape') {
+                dropdown.style.display = 'none';
+            }
+        }
+
+        // ITEM DROPDOWN LOGIC
+        function renderItemDropdown() {
+            const dropdown = document.getElementById('itemDropdownList');
+            dropdown.innerHTML = '';
+            if (filteredItems.length === 0) { dropdown.style.display = 'none'; return; }
+
+            filteredItems.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'item-option' + (index === highlightedIndex ? ' highlighted' : '');
+                div.textContent = item;
+                div.onmousedown = function(e) { e.preventDefault(); selectItem(item); };
+                dropdown.appendChild(div);
+            });
+            dropdown.style.display = 'block';
+        }
+
+        function showItemList() {
+            const val = document.getElementById('inItem').value.trim().toUpperCase();
+            filteredItems = val === "" ? [...ITEMS_LIST] : ITEMS_LIST.filter(i => i.includes(val));
+            highlightedIndex = 0;
+            renderItemDropdown();
+        }
+
+        function filterItemList() {
+            const val = document.getElementById('inItem').value.trim().toUpperCase();
+            if (val === "") {
+                filteredItems = [...ITEMS_LIST];
+            } else {
+                const starts = ITEMS_LIST.filter(i => i.startsWith(val));
+                const contains = ITEMS_LIST.filter(i => !i.startsWith(val) && i.includes(val));
+                filteredItems = [...starts, ...contains];
+            }
+            highlightedIndex = 0;
+            renderItemDropdown();
+        }
+
+        function handleItemKeydown(e) {
+            const dropdown = document.getElementById('itemDropdownList');
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (dropdown.style.display === 'none') showItemList();
+                else if (filteredItems.length > 0) {
+                    highlightedIndex = (highlightedIndex + 1) % filteredItems.length;
+                    renderItemDropdown();
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (filteredItems.length > 0) {
+                    highlightedIndex = (highlightedIndex - 1 + filteredItems.length) % filteredItems.length;
+                    renderItemDropdown();
+                }
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (filteredItems.length > 0 && dropdown.style.display !== 'none') {
+                    selectItem(filteredItems[highlightedIndex]);
+                } else {
+                    const currentVal = document.getElementById('inItem').value.trim().toUpperCase();
+                    if (currentVal) selectItem(currentVal);
+                }
+            } else if (e.key === 'Escape') {
+                dropdown.style.display = 'none';
+            }
+        }
+
+        function selectItem(itemName) {
+            document.getElementById('inItem').value = itemName;
+            document.getElementById('itemDropdownList').style.display = 'none';
+
+            const qtySelect = document.getElementById('inQtySelect');
+            const qtyInput = document.getElementById('inQtyInput');
+            if (itemName === 'SHIRTING' || itemName.includes('SHIRTING')) {
+                qtySelect.style.display = 'none';
+                qtyInput.style.display = 'block';
+                qtyInput.value = '2';
+            } else {
+                qtyInput.style.display = 'none';
+                qtySelect.style.display = 'block';
+                qtySelect.value = '1';
+            }
+            const rateEl = document.getElementById('inRate');
+            rateEl.focus();
+            rateEl.select();
+        }
+
+        function handleEnterNav(e, nextId) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const nextEl = document.getElementById(nextId);
+                if (nextEl) { nextEl.focus(); if (nextEl.select) nextEl.select(); }
+            }
+        }
+
+        function handleRateEnter(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const item = document.getElementById('inItem').value.trim().toUpperCase();
+                if (item === 'SHIRTING' || item.includes('SHIRTING')) {
+                    const qtyInput = document.getElementById('inQtyInput');
+                    qtyInput.focus(); qtyInput.select();
+                } else {
+                    document.getElementById('inQtySelect').focus();
+                }
+            }
+        }
+
+        function handleDiscountEnter(e) {
+            if (e.key === 'Enter') { e.preventDefault(); addProductToCart(); }
+        }
+
+        function getInputQty() {
+            const item = document.getElementById('inItem').value.trim().toUpperCase();
+            return (item === 'SHIRTING' || item.includes('SHIRTING'))
+                ? (parseFloat(document.getElementById('inQtyInput').value) || 0)
+                : (parseFloat(document.getElementById('inQtySelect').value) || 1);
+        }
+
+        async function addProductToCart() {
+            const barcode = document.getElementById('inBarcode').value.trim().toUpperCase();
+            const item = document.getElementById('inItem').value.trim().toUpperCase();
+            const rate = parseFloat(document.getElementById('inRate').value) || 0;
+            const qty = getInputQty();
+            const rawDisc = document.getElementById('inDiscount').value.trim().toUpperCase();
+            const isR = (rawDisc === 'R');
+            const discPercent = isR ? 19 : (parseFloat(rawDisc) || 0);
+            const discDisplay = isR ? 'R' : discPercent;
+
+            if (!barcode) return showCenterAlert("MANDATORY: PLEASE ENTER OR SCAN BARCODE!", "inBarcode");
+            if (!item) return showCenterAlert("PLEASE SELECT AN ITEM!", "inItem");
+            if (rate <= 0) return showCenterAlert("PLEASE ENTER SALE RATE!", "inRate");
+
+            const grossVal = rate * qty;
+            const discAmt = (grossVal * discPercent) / 100;
+            const netAmt = grossVal - discAmt;
+
+            cartItems.push({
+                item, barcode, rate, qty, gross: grossVal,
+                discPercent, discDisplay, discAmt, netAmt
+            });
+
+            renderCart();
+            resetTopInputs();
+        }
+
+        function resetTopInputs() {
+            lastBeepedBarcode = "";
+            document.getElementById('inBarcode').value = '';
+            document.getElementById('inBarcode').classList.remove('barcode-not-found');
+            document.getElementById('inItem').value = '';
+            document.getElementById('barcodeDropdownList').style.display = 'none';
+            document.getElementById('itemDropdownList').style.display = 'none';
+            document.getElementById('inQtySelect').style.display = 'block';
+            document.getElementById('inQtySelect').value = '1';
+            document.getElementById('inQtyInput').style.display = 'none';
+            document.getElementById('inQtyInput').value = '2';
+            document.getElementById('inRate').value = '';
+            document.getElementById('inDiscount').value = '';
+            document.getElementById('inBarcode').focus();
+        }
+
+        function renderCart() {
+            const tbody = document.getElementById('cartBody');
+            tbody.innerHTML = '';
+
+            if (cartItems.length === 0) {
+                tbody.innerHTML = `<tr id="emptyRow"><td colspan="10" style="color: #888; padding: 20px;">NO PRODUCTS ADDED TO CART</td></tr>`;
+                updateSummary();
+                return;
+            }
+
+            cartItems.forEach((prod, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><strong>${prod.item}</strong></td>
+                    <td>${prod.barcode}</td>
+                    <td><input type="number" class="editable-cart-rate" value="${prod.rate.toFixed(2)}" step="any" min="0" oninput="updateItemRate(${idx}, this.value)"></td>
+                    <td><input type="number" class="editable-cart-qty" value="${prod.qty}" step="any" min="0" oninput="updateItemQty(${idx}, this.value)"></td>
+                    <td id="gross-${idx}">${prod.gross.toFixed(2)}</td>
+                    <td><input type="text" class="editable-cart-disc" value="${prod.discDisplay}" oninput="updateItemDisc(${idx}, this.value)"></td>
+                    <td id="discamt-${idx}">${prod.discAmt.toFixed(2)}</td>
+                    <td><input type="number" id="netamt-${idx}" class="editable-cart-amt" value="${prod.netAmt.toFixed(2)}" step="any" oninput="updateItemNet(${idx}, this.value)"></td>
+                    <td><button type="button" class="btn-del" onclick="removeCartItem(${idx})">DEL</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            updateSummary();
+        }
+
+        function syncRowDisplay(index) {
+            const prod = cartItems[index];
+            document.getElementById(`gross-${index}`).innerText = prod.gross.toFixed(2);
+            document.getElementById(`discamt-${index}`).innerText = prod.discAmt.toFixed(2);
+            document.getElementById(`netamt-${index}`).value = prod.netAmt.toFixed(2);
+            updateSummary();
+        }
+
+        function updateItemRate(index, newRateStr) {
+            const newRate = parseFloat(newRateStr);
+            cartItems[index].rate = (!isNaN(newRate) && newRate >= 0) ? newRate : 0;
+            const prod = cartItems[index];
+            prod.gross = prod.rate * prod.qty;
+            prod.discAmt = (prod.gross * prod.discPercent) / 100;
+            prod.netAmt = prod.gross - prod.discAmt;
+            syncRowDisplay(index);
+        }
+
+        function updateItemQty(index, newQtyStr) {
+            const newQty = parseFloat(newQtyStr);
+            cartItems[index].qty = (!isNaN(newQty) && newQty >= 0) ? newQty : 0;
+            const prod = cartItems[index];
+            prod.gross = prod.rate * prod.qty;
+            prod.discAmt = (prod.gross * prod.discPercent) / 100;
+            prod.netAmt = prod.gross - prod.discAmt;
+            syncRowDisplay(index);
+        }
+
+        function updateItemDisc(index, newDiscStr) {
+            const cleanVal = newDiscStr.trim().toUpperCase();
+            if (cleanVal === 'R') {
+                cartItems[index].discPercent = 19;
+                cartItems[index].discDisplay = 'R';
+            } else {
+                const newDisc = parseFloat(cleanVal);
+                const validDisc = (!isNaN(newDisc) && newDisc >= 0) ? newDisc : 0;
+                cartItems[index].discPercent = validDisc;
+                cartItems[index].discDisplay = validDisc;
+            }
+            const prod = cartItems[index];
+            prod.gross = prod.rate * prod.qty;
+            prod.discAmt = (prod.gross * prod.discPercent) / 100;
+            prod.netAmt = prod.gross - prod.discAmt;
+            syncRowDisplay(index);
+        }
+
+        function updateItemNet(index, newVal) {
+            const val = parseFloat(newVal) || 0;
+            cartItems[index].netAmt = val;
+            cartItems[index].discAmt = Math.max(0, cartItems[index].gross - val);
+            document.getElementById(`discamt-${index}`).innerText = cartItems[index].discAmt.toFixed(2);
+            updateSummary();
+        }
+
+        function removeCartItem(index) {
+            cartItems.splice(index, 1);
+            renderCart();
+        }
+
+        function updateSummary() {
+            let totalGross = 0, totalDiscount = 0, totalNetExact = 0;
+            cartItems.forEach(item => {
+                totalGross += item.gross;
+                totalDiscount += item.discAmt;
+                totalNetExact += item.netAmt;
+            });
+
+            const invoiceRounded = Math.round(totalNetExact);
+            const roundOffDiff = invoiceRounded - totalNetExact;
+
+            document.getElementById('sumGross').innerText = totalGross.toFixed(2);
+            document.getElementById('sumDiscount').innerText = totalDiscount.toFixed(2);
+            document.getElementById('sumNet').innerText = totalNetExact.toFixed(2);
+
+            const roundSign = roundOffDiff > 0 ? "+" : "";
+            document.getElementById('sumRoundOff').innerText = roundSign + roundOffDiff.toFixed(2);
+            document.getElementById('sumInvoice').innerText = invoiceRounded.toFixed(2);
+            document.getElementById('givenAmount').value = invoiceRounded > 0 ? invoiceRounded.toFixed(2) : '';
+        }
+
+        async function clearAll() {
+            if (cartItems.length > 0) {
+                const confirmed = await showCenterConfirm("CLEAR ALL ITEMS IN CART?");
+                if (!confirmed) return;
+            }
+            cartItems = [];
+            resetTopInputs();
+            renderCart();
+        }
+
+        async function createAndSaveBill() {
+            if (cartItems.length === 0) return showCenterAlert("PLEASE ADD AT LEAST ONE PRODUCT TO CART!", "inBarcode");
+
+            for (let i = 0; i < cartItems.length; i++) {
+                if (!cartItems[i].barcode || cartItems[i].barcode.trim() === "") {
+                    return showCenterAlert(`MANDATORY: BARCODE MISSING FOR ITEM #${i + 1} (${cartItems[i].item})!`);
+                }
+            }
+
+            const phoneVal = document.getElementById('customerPhone').value.trim();
+            if (phoneVal.length > 0 && phoneVal.length !== 10) {
+                return showCenterAlert("CUSTOMER PHONE NUMBER MUST BE 10 DIGITS!", "customerPhone");
+            }
+
+            const confirmed = await showCenterConfirm("SAVE BILL?");
+            if (!confirmed) return;
+
+            const saleDate = document.getElementById('saleDate').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const billTotal = parseFloat(document.getElementById('sumInvoice').innerText) || 0;
+            const custNameVal = document.getElementById('customerName').value.trim().toUpperCase() || 'HANTEX';
+            const custGstVal = document.getElementById('customerGst').value.trim().toUpperCase();
+            const billNoVal = document.getElementById('billNumber').value.trim().toUpperCase() || currentNextBillNo;
+
+            const itemsPayload = cartItems.map(itemObj => ({
+                date: saleDate,
+                item: itemObj.item,
+                barcode: itemObj.barcode,
+                rate: itemObj.rate,
+                quantity: itemObj.qty,
+                discount: itemObj.discDisplay,
+                paymentMode: paymentMethod,
+                amount: Math.round(itemObj.netAmt)
+            }));
+
+            const serverPayload = {
+                action: "save_bill",
+                billNo: billNoVal,
+                customerName: custNameVal,
+                customerPhone: phoneVal,
+                customerGst: custGstVal,
+                items: itemsPayload,
+                billTotal: billTotal
+            };
+
+            const billPrintObj = {
+                date: saleDate,
+                paymentMode: paymentMethod,
+                customerName: custNameVal,
+                customerPhone: phoneVal,
+                customerGst: custGstVal,
+                billNo: billNoVal,
+                items: [...cartItems],
+                gross: document.getElementById('sumGross').innerText,
+                discount: document.getElementById('sumDiscount').innerText,
+                netExact: document.getElementById('sumNet').innerText,
+                invoice: document.getElementById('sumInvoice').innerText
+            };
+
+            saveBillToLocalHistory(billPrintObj);
+            incrementLocalBillNo(billNoVal);
+            openBillPreview(billPrintObj);
+            
+            cartItems = [];
+            resetTopInputs();
+            setDefaultBillMeta();
+            renderCart();
+
+            sendBillToSheetInBackground(serverPayload);
+        }
+
+        async function sendBillToSheetInBackground(payload) {
+            setBgSyncStatus("SAVING...", true);
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const resJson = await response.json();
+                if (resJson.status !== "success") throw new Error("Server error");
+                setBgSyncStatus("SAVED ✓", true);
+                setTimeout(() => setBgSyncStatus("", false), 2000);
+            } catch (error) {
+                console.warn("Background save queued offline:", error);
+                queueOfflineBill(payload);
+                setBgSyncStatus("", false);
+            }
+        }
+
+        // OFFLINE QUEUE FUNCTIONS
+        function queueOfflineBill(payload) {
+            const q = JSON.parse(localStorage.getItem("hantex_offline_queue") || "[]");
+            q.push(payload);
+            localStorage.setItem("hantex_offline_queue", JSON.stringify(q));
+            updateOfflineBadge();
+        }
+
+        function updateOfflineBadge() {
+            const q = JSON.parse(localStorage.getItem("hantex_offline_queue") || "[]");
+            const btn = document.getElementById('btnOfflineSync');
+            document.getElementById('offlineCount').innerText = q.length;
+            btn.style.display = q.length > 0 ? 'inline-block' : 'none';
+        }
+
+        async function syncOfflineBills() {
+            const q = JSON.parse(localStorage.getItem("hantex_offline_queue") || "[]");
+            if (q.length === 0) return;
+
+            showLoading("SAVING...");
+            const remaining = [];
+            for (let i = 0; i < q.length; i++) {
+                try {
+                    const res = await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(q[i])
+                    });
+                    const rJson = await res.json();
+                    if (rJson.status !== "success") remaining.push(q[i]);
+                } catch (e) {
+                    remaining.push(q[i]);
+                }
+            }
+            localStorage.setItem("hantex_offline_queue", JSON.stringify(remaining));
+            updateOfflineBadge();
+            hideLoading();
+            if (remaining.length === 0) {
+                await showCenterAlert("ALL OFFLINE BILLS SYNCED SUCCESSFULLY!");
+            } else {
+                await showCenterAlert(`${remaining.length} BILLS STILL PENDING. CHECK INTERNET.`);
+            }
+        }
+
+        function saveBillToLocalHistory(billObj) {
+            let history = JSON.parse(localStorage.getItem("hantex_bill_history") || "[]");
+            history.unshift(billObj);
+            if (history.length > 100) history = history.slice(0, 100);
+            localStorage.setItem("hantex_bill_history", JSON.stringify(history));
+        }
+
+        // SALES REPORT (FROM DATE TO TO DATE + BILL NO + REPRINT + DOUBLE-CONFIRM BILL DELETE)
+        function openDailyReportModal() {
+            const currentSaleDate = document.getElementById('saleDate').value;
+            document.getElementById('reportFromDateInput').value = currentSaleDate;
+            document.getElementById('reportToDateInput').value = currentSaleDate;
+            document.getElementById('dailyReportModal').style.display = 'flex';
+            fetchDailyReport();
+        }
+
+        async function fetchDailyReport() {
+            const fromDate = document.getElementById('reportFromDateInput').value;
+            const toDate = document.getElementById('reportToDateInput').value;
+            if (!fromDate || !toDate) return showCenterAlert("PLEASE SELECT BOTH FROM AND TO DATES!");
+            if (fromDate > toDate) return showCenterAlert("FROM DATE CANNOT BE AFTER TO DATE!");
+
+            showLoading("LOADING...");
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: "get_daily_report",
+                        fromDate: fromDate,
+                        toDate: toDate
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    document.getElementById('repBills').innerText = data.billCount;
+                    document.getElementById('repCash').innerText = "₹ " + data.totalCash.toFixed(2);
+                    document.getElementById('repUpi').innerText = "₹ " + data.totalUpi.toFixed(2);
+                    document.getElementById('repTotal').innerText = "₹ " + data.totalSales.toFixed(2);
+
+                    const listBody = document.getElementById('reportBillsListBody');
+                    listBody.innerHTML = '';
+                    currentReportBills = data.bills || [];
+
+                    if (currentReportBills.length === 0) {
+                        listBody.innerHTML = `<tr><td colspan="7" style="color: #888; padding: 15px;">NO BILLS FOUND IN SELECTED DATE RANGE</td></tr>`;
+                    } else {
+                        currentReportBills.forEach((b, idx) => {
+                            const itemsSummary = b.items.join(", ");
+                            const dispDate = formatDateDisplay(b.date);
+                            const billNoText = b.billNo || ("KDFK-" + (98 + b.startRow));
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${idx + 1}</td>
+                                <td><strong>${billNoText}</strong></td>
+                                <td>${dispDate}</td>
+                                <td style="text-align: left;"><strong>${itemsSummary}</strong></td>
+                                <td>${b.mode}</td>
+                                <td><strong>₹ ${parseFloat(b.amount).toFixed(2)}</strong></td>
+                                <td style="display:flex; gap:5px; justify-content:center;">
+                                    <button type="button" class="btn-reprint-sm" onclick="reprintFromReport(${idx})">PRINT</button>
+                                    <button type="button" class="btn-del" onclick="deleteBillDoubleConfirm(${b.startRow}, ${b.endRow}, '${billNoText} - ${itemsSummary.replace(/'/g, "")}', ${b.amount})">DEL</button>
+                                </td>
+                            `;
+                            listBody.appendChild(tr);
+                        });
+                    }
+                }
+            } catch (e) {
+                await showCenterAlert("FAILED TO FETCH REPORT! CHECK INTERNET.");
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function reprintFromReport(index) {
+            const b = currentReportBills[index];
+            if (!b) return;
+
+            const billNoText = b.billNo || ("KDFK-" + (98 + b.startRow));
+            // Check local history first for exact match
+            const localHistory = JSON.parse(localStorage.getItem("hantex_bill_history") || "[]");
+            const localMatch = localHistory.find(h => h.billNo === billNoText && h.date === b.date);
+
+            if (localMatch) {
+                openBillPreview(localMatch);
+                return;
+            }
+
+            // Reconstruct bill object from Google Sheet itemDetails
+            const details = b.itemDetails || [];
+            let totalGross = 0;
+            let totalDisc = 0;
+            let totalNetExact = 0;
+
+            details.forEach(d => {
+                totalGross += d.gross;
+                totalDisc += d.discAmt;
+                totalNetExact += d.netAmt;
+            });
+
+            const billObj = {
+                date: b.date,
+                paymentMode: b.mode || "CASH",
+                customerName: b.customerName || "HANTEX",
+                customerPhone: b.customerPhone || "",
+                customerGst: b.customerGst || "",
+                billNo: billNoText,
+                items: details,
+                gross: totalGross.toFixed(2),
+                discount: totalDisc.toFixed(2),
+                netExact: totalNetExact.toFixed(2),
+                invoice: parseFloat(b.amount).toFixed(2)
+            };
+
+            openBillPreview(billObj);
+        }
+
+        async function deleteBillDoubleConfirm(startRow, endRow, billDesc, amountVal) {
+            const firstConfirm = await showCenterConfirm(
+                `DELETE THIS BILL?\n\n${billDesc}\nAMOUNT: ₹ ${parseFloat(amountVal).toFixed(2)}`,
+                true
+            );
+            if (!firstConfirm) return;
+
+            const secondConfirm = await showCenterConfirm(
+                `ARE YOU SURE?\n\n ₹ ${parseFloat(amountVal).toFixed(2)}`,
+                true
+            );
+            if (!secondConfirm) return;
+
+            showLoading("DELETING...");
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: "delete_bill",
+                        startRow: startRow,
+                        endRow: endRow
+                    })
+                });
+                const data = await res.json();
+                hideLoading();
+                if (data.status === "success") {
+                    await showCenterAlert("BILL DELETED");
+                    fetchDailyReport();
+                } else {
+                    await showCenterAlert("FAILED TO DELETE BILL! TRY REFRESHING REPORT.");
+                }
+            } catch (e) {
+                hideLoading();
+                await showCenterAlert("CONNECTION ERROR! COULD NOT DELETE BILL.");
+            }
+        }
+
+        // ADD PRODUCT TO PRICE LIST MODAL WITH LIVE EXISTING MATCH CHECK
+        function openStockModal() {
+            document.getElementById('stkBarcode').value = '';
+            document.getElementById('stkItem').value = '';
+            document.getElementById('stkRate').value = '';
+            document.getElementById('existingStockMatchesBox').style.display = 'none';
+            document.getElementById('stockModal').style.display = 'flex';
+            document.getElementById('stkBarcode').focus();
+        }
+
+        function checkExistingStockForModal() {
+            const codeQuery = document.getElementById('stkBarcode').value.trim().toUpperCase();
+            const itemQuery = document.getElementById('stkItem').value.trim().toUpperCase();
+            const box = document.getElementById('existingStockMatchesBox');
+            const listEl = document.getElementById('existingStockMatchesList');
+            const headerEl = document.getElementById('existingStockMatchesHeader');
+
+            if (!codeQuery && !itemQuery) {
+                box.style.display = 'none';
+                return;
+            }
+
+            if (codeQuery && stockDatabase[codeQuery] && document.activeElement.id === 'stkBarcode') {
+                document.getElementById('stkItem').value = stockDatabase[codeQuery].item;
+                document.getElementById('stkRate').value = stockDatabase[codeQuery].rate;
+            }
+
+            const matches = [];
+            Object.entries(stockDatabase).forEach(([bCode, info]) => {
+                const matchBarcode = codeQuery && bCode.includes(codeQuery);
+                const matchItem = itemQuery && info.item.includes(itemQuery);
+                if (matchBarcode || matchItem) {
+                    matches.push({ barcode: bCode, item: info.item, rate: info.rate });
+                }
+            });
+
+            if (matches.length === 0) {
+                box.style.display = 'none';
+                return;
+            }
+
+            headerEl.innerText = `ALREADY IN STOCK LIST (${matches.length} FOUND) - CLICK TO EDIT:`;
+            listEl.innerHTML = '';
+            matches.slice(0, 40).forEach(m => {
+                const row = document.createElement('div');
+                row.className = 'existing-stock-row';
+                row.innerHTML = `<span>${m.barcode} — ${m.item}</span><span style="color:#137333;">₹${m.rate}</span>`;
+                row.onclick = () => {
+                    document.getElementById('stkBarcode').value = m.barcode;
+                    document.getElementById('stkItem').value = m.item;
+                    document.getElementById('stkRate').value = m.rate;
+                    document.getElementById('stkRate').focus();
+                    document.getElementById('stkRate').select();
+                };
+                listEl.appendChild(row);
+            });
+            box.style.display = 'block';
+        }
+
+        async function saveNewStockToSheet() {
+            const barcode = document.getElementById('stkBarcode').value.trim().toUpperCase();
+            const item = document.getElementById('stkItem').value.trim().toUpperCase();
+            const rate = parseFloat(document.getElementById('stkRate').value) || 0;
+
+            if (!barcode || !item || rate <= 0) {
+                return showCenterAlert("PLEASE ENTER BARCODE, ITEM AND RATE!");
+            }
+
+            stockDatabase[barcode] = { item, rate };
+            localStorage.setItem("hantex_stock_cache", JSON.stringify(stockDatabase));
+            mergeStockItemsToDropdown();
+            closeFeatureModal('stockModal');
+
+            setBgSyncStatus("SAVING...", true);
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: "add_stock", barcode, item, rate })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    setBgSyncStatus("SAVED ✓", true);
+                    setTimeout(() => setBgSyncStatus("", false), 2000);
+                } else {
+                    throw new Error("Failed");
+                }
+            } catch (e) {
+                setBgSyncStatus("", false);
+                await showCenterAlert("FAILED TO SAVE! CHECK INTERNET.");
+            }
+        }
+
+        function closeFeatureModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // BILL PREVIEW & PRINT LOGIC
+        function formatDateDisplay(isoDateStr) {
+            if (!isoDateStr) return '';
+            const parts = isoDateStr.split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoDateStr;
+        }
+
+        function getCurrentTimeFormatted() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            return `Time: ${hours}:${minutes} ${ampm}`;
+        }
+
+        function numberToIndianWords(num) {
+            num = Math.round(num);
+            if (num === 0) return "Zero";
+            const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+                          "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+            const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+            function convertChunk(n) {
+                let str = "";
+                if (n >= 100) {
+                    str += ones[Math.floor(n / 100)] + " Hundred ";
+                    n %= 100;
+                    if (n > 0) str += "And ";
+                }
+                if (n >= 20) { str += tens[Math.floor(n / 10)] + " "; n %= 10; }
+                if (n > 0) str += ones[n] + " ";
+                return str.trim();
+            }
+
+            let words = "";
+            if (Math.floor(num / 10000000) > 0) { words += convertChunk(Math.floor(num / 10000000)) + " Crore "; num %= 10000000; }
+            if (Math.floor(num / 100000) > 0) { words += convertChunk(Math.floor(num / 100000)) + " Lakh "; num %= 100000; }
+            if (Math.floor(num / 1000) > 0) { words += convertChunk(Math.floor(num / 1000)) + " Thousand "; num %= 1000; }
+            if (num > 0) {
+                if (words !== "" && num < 100) words += "And ";
+                words += convertChunk(num);
+            }
+            return words.trim();
+        }
+
+        function openBillPreview(billData) {
+            document.getElementById('billPrintMainTitle').innerText = `Cash Sale-${billData.paymentMode}(Kozhikode Regional Office)`;
+            document.getElementById('billPrintCustomer').innerText = billData.customerName;
+            document.getElementById('billPrintBillNo').innerText = billData.billNo;
+            document.getElementById('billPrintDate').innerText = formatDateDisplay(billData.date);
+            document.getElementById('billPrintTime').innerText = getCurrentTimeFormatted();
+
+            const extraMeta = document.getElementById('billPrintExtraMeta');
+            let metaParts = [];
+            if (billData.customerGst) metaParts.push(`GSTIN: ${billData.customerGst}`);
+            extraMeta.innerText = metaParts.join("  |  ");
+
+            const tbody = document.getElementById('billPrintItemsBody');
+            tbody.innerHTML = '';
+
+            let totalDisCol = 0;
+            let totalRebCol = 0;
+
+            billData.items.forEach((prod, idx) => {
+                const qtyText = (prod.item === 'SHIRTING' || prod.item.includes('SHIRTING')) ? `${prod.qty} M` : `${prod.qty} No.s`;
+                const isRebateItem = (String(prod.discDisplay).toUpperCase() === 'R');
+                
+                const rowDisAmt = isRebateItem ? 0 : prod.discAmt;
+                const rowRebAmt = isRebateItem ? prod.discAmt : 0;
+
+                totalDisCol += rowDisAmt;
+                totalRebCol += rowRebAmt;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="text-align: left;">${idx + 1}</td>
+                    <td style="text-align: left;">${prod.item}</td>
+                    <td style="text-align: center;">${qtyText}</td>
+                    <td style="text-align: right;">${parseFloat(prod.rate.toFixed(2))}</td>
+                    <td style="text-align: right;">${parseFloat(prod.gross.toFixed(2))}</td>
+                    <td style="text-align: right;">${parseFloat(rowDisAmt.toFixed(2))}</td>
+                    <td style="text-align: right;">${parseFloat(rowRebAmt.toFixed(2))}</td>
+                    <td style="text-align: right;">${parseFloat(prod.netAmt.toFixed(2))}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const grossNum = parseFloat(billData.gross) || 0;
+            const disNum = parseFloat(billData.discount) || 0;
+            const netExactNum = parseFloat(billData.netExact) || 0;
+            const invoiceNum = parseFloat(billData.invoice) || 0;
+
+            document.getElementById('billPrintTotalVal').innerText = parseFloat(grossNum.toFixed(2));
+            document.getElementById('billPrintTotalDis').innerText = parseFloat(totalDisCol.toFixed(2));
+            document.getElementById('billPrintTotalReb').innerText = parseFloat(totalRebCol.toFixed(2));
+            document.getElementById('billPrintTotalNet').innerText = parseFloat(netExactNum.toFixed(2));
+
+            document.getElementById('billPrintWords').innerText = `Rs.${numberToIndianWords(invoiceNum)} Only /-`;
+            document.getElementById('billPrintGrandTotal').innerText = invoiceNum.toFixed(2);
+            document.getElementById('billPrintSavedAmt').innerText = disNum.toFixed(2);
+
+            document.getElementById('billPrintModal').style.display = 'flex';
+            document.getElementById('btnCloseBillModal').focus();
+        }
+
+        function printBillNow() { window.print(); }
+
+        function downloadBillPdf() {
+            const origTitle = document.title;
+            const billNo = document.getElementById('billPrintBillNo').innerText || 'BILL';
+            document.title = `FEROKE_HANTEX_${billNo}`;
+            window.print();
+            document.title = origTitle;
+        }
+
+        function closeBillModal() {
+            document.getElementById('billPrintModal').style.display = 'none';
+            document.getElementById('inBarcode').focus();
+        }
+
+        // LOADING & CUSTOM DIALOGS
+        function showLoading(msg) {
+            document.getElementById('savingOverlayText').innerText = msg;
+            document.getElementById('savingOverlay').style.display = 'flex';
+        }
+        function hideLoading() {
+            document.getElementById('savingOverlay').style.display = 'none';
+        }
+
+        function showCenterAlert(message, focusId = null) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('customModal');
+                document.getElementById('modalMessage').innerText = message;
+                document.getElementById('modalButtons').innerHTML = `<button type="button" id="modalOkBtn" class="modal-btn-ok">OK</button>`;
+                modal.style.display = 'flex';
+                const okBtn = document.getElementById('modalOkBtn');
+                okBtn.focus();
+
+                const close = () => {
+                    modal.style.display = 'none';
+                    document.removeEventListener('keydown', keyHandler);
+                    if (focusId && document.getElementById(focusId)) document.getElementById(focusId).focus();
+                    resolve();
+                };
+                const keyHandler = (e) => {
+                    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); close(); }
+                };
+                okBtn.onclick = close;
+                document.addEventListener('keydown', keyHandler);
+            });
+        }
+
+        function showCenterConfirm(message, isDanger = false) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('customModal');
+                document.getElementById('modalMessage').innerText = message;
+                const yesBtnClass = isDanger ? 'modal-btn-danger' : 'modal-btn-ok';
+                document.getElementById('modalButtons').innerHTML = `
+                    <button type="button" id="modalYesBtn" class="${yesBtnClass}">YES</button>
+                    <button type="button" id="modalNoBtn" class="modal-btn-cancel">NO</button>
+                `;
+                modal.style.display = 'flex';
+                if (isDanger) {
+                    document.getElementById('modalNoBtn').focus();
+                } else {
+                    document.getElementById('modalYesBtn').focus();
+                }
+
+                const cleanup = (result) => {
+                    modal.style.display = 'none';
+                    document.removeEventListener('keydown', keyHandler);
+                    resolve(result);
+                };
+                const keyHandler = (e) => {
+                    if (e.key === 'Enter' && !isDanger) { e.preventDefault(); cleanup(true); }
+                    else if (e.key === 'Escape') { e.preventDefault(); cleanup(false); }
+                };
+                document.getElementById('modalYesBtn').onclick = () => cleanup(true);
+                document.getElementById('modalNoBtn').onclick = () => cleanup(false);
+                document.addEventListener('keydown', keyHandler);
+            });
+        }
+
+        window.onload = function() {
+            setupAutoFullscreen();
+            if (sessionStorage.getItem("hantex_logged_in") === "true") {
+                openAppScreenInstant();
+            } else {
+                document.getElementById('loginUser').focus();
+            }
+        };
+    </script>
 </body>
 </html>
