@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HTX_SALES</title>
+    <title>HTX_SALES - LOGIN</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -33,6 +33,14 @@
             display: flex;
             align-items: center;
             gap: 12px;
+        }
+        .active-section-badge {
+            font-size: 11px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
         }
         .sync-pill {
             font-size: 10px;
@@ -131,11 +139,11 @@
             font-size: 14px;
             letter-spacing: 0.5px;
         }
-.barcode-not-found {
-    border-color: #dc3545 !important;
-    background-color: #fff5f5 !important;
-    color: #b02a37 !important;
-}
+        .barcode-not-found {
+            border-color: #dc3545 !important;
+            background-color: #fff5f5 !important;
+            color: #b02a37 !important;
+        }
         input[type=number]::-webkit-inner-spin-button, 
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; }
@@ -644,6 +652,7 @@
         <div class="header-bar">
             <div class="header-title-wrap">
                 <span>FEROKE HANTEX</span>
+                <span id="activeSectionBadge" class="active-section-badge">BILLING</span>
                 <span id="bgSyncIndicator" class="sync-pill">SYNCING...</span>
             </div>
             <div class="header-actions">
@@ -997,6 +1006,70 @@
         let highlightedBarcodeIndex = 0;
         let lastBeepedBarcode = "";
 
+        // DYNAMIC PAGE TITLE & SECTION TRACKING
+        function setActiveSection(sectionName) {
+            const cleanSection = String(sectionName || "BILLING").toUpperCase();
+            document.title = `HTX_SALES - ${cleanSection}`;
+            const badgeEl = document.getElementById('activeSectionBadge');
+            if (badgeEl) {
+                badgeEl.innerText = cleanSection;
+            }
+        }
+
+        function restoreDefaultSection() {
+            const reportModal = document.getElementById('dailyReportModal');
+            const stockModal = document.getElementById('stockModal');
+            const billModal = document.getElementById('billPrintModal');
+
+            if (billModal && billModal.style.display === 'flex') {
+                const bNo = document.getElementById('billPrintBillNo').innerText || '';
+                setActiveSection(bNo ? `BILL PREVIEW (${bNo})` : 'BILL PREVIEW');
+            } else if (reportModal && reportModal.style.display === 'flex') {
+                setActiveSection('SALES REPORT');
+            } else if (stockModal && stockModal.style.display === 'flex') {
+                setActiveSection('ADD PRODUCT');
+            } else {
+                setActiveSection('BILLING');
+            }
+        }
+
+        // 10-MINUTE SILENT AUTO-LOGOUT
+        const AUTO_LOGOUT_MS = 10 * 60 * 1000; // 10 Minutes
+        let autoLogoutTimer = null;
+
+        function resetAutoLogoutTimer() {
+            if (autoLogoutTimer) {
+                clearTimeout(autoLogoutTimer);
+                autoLogoutTimer = null;
+            }
+            if (sessionStorage.getItem("hantex_logged_in") === "true") {
+                autoLogoutTimer = setTimeout(() => {
+                    performSilentAutoLogout();
+                }, AUTO_LOGOUT_MS);
+            }
+        }
+
+        function performSilentAutoLogout() {
+            if (sessionStorage.getItem("hantex_logged_in") !== "true") return;
+
+            // Close all open modals silently
+            ['dailyReportModal', 'stockModal', 'customModal', 'savingOverlay', 'billPrintModal'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+            document.getElementById('barcodeDropdownList').style.display = 'none';
+            document.getElementById('itemDropdownList').style.display = 'none';
+
+            logoutApp();
+        }
+
+        function initActivityListenersForAutoLogout() {
+            const activityEvents = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
+            activityEvents.forEach(evt => {
+                document.addEventListener(evt, resetAutoLogoutTimer, { passive: true });
+            });
+        }
+
         // STRICT 10-DIGIT PHONE LIMIT
         function enforceTenDigitPhone(inputEl) {
             const digitsOnly = inputEl.value.replace(/\D/g, '').slice(0, 10);
@@ -1172,6 +1245,9 @@
 
             document.getElementById('loginOverlay').style.display = 'none';
             document.getElementById('appContainer').style.display = 'block';
+            setActiveSection('BILLING');
+            resetAutoLogoutTimer();
+
             document.getElementById('saleDate').valueAsDate = new Date();
             setDefaultBillMeta();
             updateOfflineBadge();
@@ -1210,10 +1286,15 @@
         }
 
         function logoutApp() {
+            if (autoLogoutTimer) {
+                clearTimeout(autoLogoutTimer);
+                autoLogoutTimer = null;
+            }
             sessionStorage.removeItem("hantex_logged_in");
             document.getElementById('appContainer').style.display = 'none';
             document.getElementById('loginPass').value = '';
             document.getElementById('loginOverlay').style.display = 'flex';
+            document.title = 'HTX_SALES - LOGIN';
             document.getElementById('loginUser').focus();
         }
 
@@ -1295,29 +1376,29 @@
         }
 
         function onBarcodeInput() {
-    const inputEl = document.getElementById('inBarcode');
-    const code = inputEl.value.trim().toUpperCase();
-    showBarcodeList();
+            const inputEl = document.getElementById('inBarcode');
+            const code = inputEl.value.trim().toUpperCase();
+            showBarcodeList();
 
-    if (code === "") {
-        inputEl.classList.remove('barcode-not-found');
-        return;
-    }
+            if (code === "") {
+                inputEl.classList.remove('barcode-not-found');
+                return;
+            }
 
-    if (applyBarcodeMatch(code, false)) {
-        inputEl.classList.remove('barcode-not-found');
-        return;
-    }
+            if (applyBarcodeMatch(code, false)) {
+                inputEl.classList.remove('barcode-not-found');
+                return;
+            }
 
-    const isPartialMatch = BARCODES_LIST.some(b => b.startsWith(code));
+            const isPartialMatch = BARCODES_LIST.some(b => b.startsWith(code));
 
-    if (!isPartialMatch) {
-        inputEl.classList.add('barcode-not-found');
-        playScanBeep(false);
-    } else {
-        inputEl.classList.remove('barcode-not-found');
-    }
-}
+            if (!isPartialMatch) {
+                inputEl.classList.add('barcode-not-found');
+                playScanBeep(false);
+            } else {
+                inputEl.classList.remove('barcode-not-found');
+            }
+        }
 
         function applyBarcodeMatch(code, forceBeep = false) {
             if (code && stockDatabase[code]) {
@@ -1825,6 +1906,7 @@
             document.getElementById('reportFromDateInput').value = currentSaleDate;
             document.getElementById('reportToDateInput').value = currentSaleDate;
             document.getElementById('dailyReportModal').style.display = 'flex';
+            setActiveSection('SALES REPORT');
             fetchDailyReport();
         }
 
@@ -1975,6 +2057,7 @@
             document.getElementById('stkRate').value = '';
             document.getElementById('existingStockMatchesBox').style.display = 'none';
             document.getElementById('stockModal').style.display = 'flex';
+            setActiveSection('ADD PRODUCT');
             document.getElementById('stkBarcode').focus();
         }
 
@@ -2063,6 +2146,7 @@
 
         function closeFeatureModal(id) {
             document.getElementById(id).style.display = 'none';
+            restoreDefaultSection();
         }
 
         // BILL PREVIEW & PRINT LOGIC
@@ -2168,6 +2252,7 @@
             document.getElementById('billPrintSavedAmt').innerText = disNum.toFixed(2);
 
             document.getElementById('billPrintModal').style.display = 'flex';
+            setActiveSection(`BILL PREVIEW (${billData.billNo})`);
             document.getElementById('btnCloseBillModal').focus();
         }
 
@@ -2183,6 +2268,7 @@
 
         function closeBillModal() {
             document.getElementById('billPrintModal').style.display = 'none';
+            restoreDefaultSection();
             document.getElementById('inBarcode').focus();
         }
 
@@ -2251,9 +2337,11 @@
 
         window.onload = function() {
             setupAutoFullscreen();
+            initActivityListenersForAutoLogout();
             if (sessionStorage.getItem("hantex_logged_in") === "true") {
                 openAppScreenInstant();
             } else {
+                document.title = 'HTX_SALES - LOGIN';
                 document.getElementById('loginUser').focus();
             }
         };
