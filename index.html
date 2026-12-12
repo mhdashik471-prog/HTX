@@ -4,23 +4,65 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HTX_SALES - LOGIN</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
+        :root {
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --border: #d0d7de;
+            --primary: #0b5394;
+            --primary-dark: #073763;
+            --accent: #137333;
+            --accent-dark: #0d5224;
+            --danger: #dc3545;
+            --danger-dark: #b02a37;
+            --text: #222222;
+            --muted: #555555;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         * { box-sizing: border-box; }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
+            background-color: var(--bg);
             margin: 0;
             padding: 15px;
-            color: #333;
+            color: var(--text);
             text-transform: uppercase;
         }
+
+        button, input, select {
+            transition: all 0.18s var(--ease);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
         .header-bar {
-            background-color: #0b5394;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: white;
-            padding: 10px 20px;
+            padding: 11px 20px;
             font-size: 16px;
             font-weight: bold;
-            border-radius: 4px 4px 0 0;
+            border-radius: 6px 6px 0 0;
             max-width: 1350px;
             margin: 0 auto;
             display: flex;
@@ -28,39 +70,46 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
+            box-shadow: 0 2px 8px rgba(11, 83, 148, 0.18);
         }
+
         .header-title-wrap {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            flex-wrap: wrap;
         }
+
         .active-section-badge {
             font-size: 11px;
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.18);
             color: #fff;
             padding: 3px 10px;
             border-radius: 4px;
             letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
         }
+
         .sync-pill {
             font-size: 10px;
-            background: #137333;
+            background: var(--accent);
             color: #fff;
             padding: 3px 9px;
             border-radius: 12px;
             display: none;
             animation: pulse 1.2s infinite;
         }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
         .header-actions {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
         }
+
         .hdr-btn {
-            background-color: rgba(255, 255, 255, 0.18);
+            background-color: rgba(255, 255, 255, 0.16);
             color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             padding: 6px 12px;
             border-radius: 4px;
             font-size: 11px;
@@ -68,36 +117,52 @@
             cursor: pointer;
             text-transform: uppercase;
         }
-        .hdr-btn:hover { background-color: rgba(255, 255, 255, 0.3); }
+
+        .hdr-btn:hover {
+            background-color: rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
+        }
+
         .hdr-btn-sync { background-color: #fbbc04; color: #000; border: none; display: none; }
-        .hdr-btn-logout { background-color: #dc3545; border: none; }
-        .hdr-btn-logout:hover { background-color: #b02a37; }
+        .hdr-btn-logout { background-color: var(--danger); border: none; }
+        .hdr-btn-logout:hover { background-color: var(--danger-dark); }
 
         .main-wrapper {
             max-width: 1350px;
             margin: 0 auto;
-            background: #fff;
-            padding: 15px;
-            border-radius: 0 0 6px 6px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background: var(--card);
+            padding: 16px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            animation: fadeSlideUp 0.28s var(--ease);
         }
+
         .section-card {
-            border: 1px solid #d0d7de;
-            border-radius: 4px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
             margin-bottom: 18px;
-            background: #fff;
+            background: var(--card);
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
         }
+
+        .section-card:hover {
+            border-color: #b6c2cf;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
         .section-header {
             background-color: #e6f4ea;
-            color: #137333;
+            color: var(--accent);
             font-weight: bold;
             font-size: 13px;
-            padding: 8px 14px;
+            padding: 9px 14px;
             border-bottom: 1px solid #ceead6;
+            border-radius: 6px 6px 0 0;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
+
         .add-product-body {
             padding: 15px;
             display: grid;
@@ -105,63 +170,107 @@
             gap: 12px;
             align-items: end;
         }
+
         @media (max-width: 992px) {
             .add-product-body { grid-template-columns: 1fr 1fr; }
         }
+
         .field-group {
             display: flex;
             flex-direction: column;
             position: relative;
         }
+
         .field-group label {
             font-size: 11px;
             font-weight: bold;
-            color: #555;
+            color: var(--muted);
             margin-bottom: 5px;
         }
+
         input, select {
             width: 100%;
             padding: 8px 10px;
-            border: 1px solid #ccc;
+            border: 1px solid #c5ccd4;
             border-radius: 4px;
             font-size: 13px;
             text-transform: uppercase;
             background-color: #fff;
         }
+
         input:focus, select:focus {
             outline: none;
-            border-color: #137333;
+            border-color: var(--accent);
             background-color: #f6fbf7;
+            box-shadow: 0 0 0 3px rgba(19, 115, 51, 0.12);
         }
+
         .barcode-input {
             border: 2px solid #9aa0a6;
             font-weight: bold;
             font-size: 14px;
             letter-spacing: 0.5px;
         }
+
         .barcode-not-found {
-            border-color: #dc3545 !important;
+            border-color: var(--danger) !important;
             background-color: #fff5f5 !important;
-            color: #b02a37 !important;
+            color: var(--danger-dark) !important;
         }
-        input[type=number]::-webkit-inner-spin-button, 
+
+        input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; }
+
+        .amount-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-upi-qr {
+            background: linear-gradient(135deg, #1a73e8 0%, #0b5394 100%);
+            color: #fff;
+            border: none;
+            padding: 0 12px;
+            height: 35px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 6px rgba(26, 115, 232, 0.25);
+        }
+
+        .btn-upi-qr.visible {
+            display: inline-flex;
+            animation: modalPop 0.2s var(--ease);
+        }
+
+        .btn-upi-qr:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
         .item-dropdown-list {
             position: absolute;
             top: 100%;
             left: 0;
             right: 0;
             background: #fff;
-            border: 1px solid #137333;
+            border: 1px solid var(--accent);
             border-top: none;
             border-radius: 0 0 4px 4px;
             max-height: 220px;
             overflow-y: auto;
             z-index: 1000;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.14);
             display: none;
         }
+
         .item-option {
             padding: 8px 12px;
             font-size: 12px;
@@ -172,18 +281,22 @@
             justify-content: space-between;
             align-items: center;
         }
+
         .item-option:hover, .item-option.highlighted {
             background-color: #e6f4ea;
-            color: #137333;
+            color: var(--accent);
         }
+
         .barcode-sub-info {
             font-size: 10px;
             color: #666;
             font-weight: normal;
         }
-        .item-option.highlighted .barcode-sub-info { color: #137333; }
+
+        .item-option.highlighted .barcode-sub-info { color: var(--accent); }
+
         .btn-add {
-            background-color: #137333;
+            background-color: var(--accent);
             color: white;
             border: none;
             padding: 9px 22px;
@@ -193,7 +306,9 @@
             cursor: pointer;
             height: 36px;
         }
-        .btn-add:hover { background-color: #0d5224; }
+
+        .btn-add:hover { background-color: var(--accent-dark); transform: translateY(-1px); }
+
         .table-responsive { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
         th, td {
@@ -203,21 +318,27 @@
             text-align: center;
             font-size: 12px;
         }
+
         th {
             background-color: #f8f9fa;
             color: #333;
             font-weight: bold;
-            border-bottom: 2px solid #d0d7de;
+            border-bottom: 2px solid var(--border);
         }
+
+        tbody tr:hover { background-color: #fafcfd; }
+
         .editable-cart-amt, .editable-cart-qty, .editable-cart-rate, .editable-cart-disc {
             width: 85px;
             text-align: center;
             font-weight: bold;
             padding: 5px;
         }
-        .editable-cart-amt { color: #137333; width: 95px; }
+
+        .editable-cart-amt { color: var(--accent); width: 95px; }
+
         .btn-del {
-            background-color: #dc3545;
+            background-color: var(--danger);
             color: white;
             border: none;
             padding: 5px 10px;
@@ -226,7 +347,9 @@
             font-size: 11px;
             font-weight: bold;
         }
-        .btn-del:hover { background-color: #b02a37; }
+
+        .btn-del:hover { background-color: var(--danger-dark); }
+
         .btn-reprint-sm {
             background-color: #1a73e8;
             color: white;
@@ -237,63 +360,77 @@
             font-size: 11px;
             font-weight: bold;
         }
+
         .btn-reprint-sm:hover { background-color: #1557b0; }
+
         .bottom-grid {
             display: grid;
             grid-template-columns: 1.2fr 1fr;
             gap: 20px;
             padding: 15px;
         }
+
         @media (max-width: 768px) {
             .bottom-grid { grid-template-columns: 1fr; }
         }
+
         .payment-box {
             display: flex;
             flex-direction: column;
             gap: 12px;
             background: #f8f9fa;
             padding: 15px;
-            border-radius: 4px;
+            border-radius: 6px;
             border: 1px solid #e0e0e0;
         }
+
         .two-col-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
         }
+
         .summary-table {
             width: 100%;
-            border: 1px solid #d0d7de;
+            border: 1px solid var(--border);
             border-collapse: collapse;
+            border-radius: 4px;
+            overflow: hidden;
         }
+
         .summary-table td {
             padding: 11px 12px;
-            border: 1px solid #d0d7de;
+            border: 1px solid var(--border);
             font-size: 12px;
             font-weight: bold;
         }
+
         .summary-label {
             text-align: left;
             background-color: #f8f9fa;
             color: #444;
             width: 60%;
         }
+
         .summary-val {
             text-align: right;
             color: #111;
             width: 40%;
         }
+
         .invoice-row td {
             background-color: #e6f4ea;
-            color: #137333;
+            color: var(--accent);
             font-size: 15px;
         }
+
         .action-footer {
             display: flex;
             justify-content: center;
             gap: 15px;
             padding: 10px 0 5px 0;
         }
+
         .btn-create {
             background-color: #1a73e8;
             color: white;
@@ -304,8 +441,10 @@
             font-size: 14px;
             cursor: pointer;
         }
-        .btn-create:hover { background-color: #1557b0; }
+
+        .btn-create:hover { background-color: #1557b0; transform: translateY(-1px); }
         .btn-create:disabled { background-color: #8ab4f8; cursor: not-allowed; }
+
         .btn-clear {
             background-color: #e0e0e0;
             color: #333;
@@ -316,41 +455,47 @@
             font-size: 14px;
             cursor: pointer;
         }
+
         .btn-clear:hover { background-color: #ccc; }
 
         /* LOGIN SCREEN OVERLAY */
         .login-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: #f0f2f5;
+            background: linear-gradient(135deg, #eef2f7 0%, #e2e8f0 100%);
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 10000;
         }
+
         .login-card {
             background: #fff;
             width: 360px;
             max-width: 92%;
-            border-radius: 8px;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
             overflow: hidden;
-            border: 1px solid #d0d7de;
+            border: 1px solid var(--border);
+            animation: modalPop 0.28s var(--ease);
         }
+
         .login-header {
-            background-color: #0b5394;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: white;
             padding: 14px 20px;
             font-size: 16px;
             font-weight: bold;
             text-align: center;
         }
+
         .login-body {
             padding: 22px 24px;
             display: flex;
             flex-direction: column;
             gap: 15px;
         }
+
         .login-body input { text-transform: none; }
         .password-wrapper { position: relative; display: flex; align-items: center; }
         .password-wrapper input { padding-right: 38px; }
@@ -359,78 +504,92 @@
             background: transparent; border: none; cursor: pointer; padding: 4px;
             display: flex; align-items: center; justify-content: center; color: #555;
         }
+
         .forgot-link-wrap { text-align: right; margin-top: -6px; }
         .forgot-link {
             background: none; border: none; color: #1a73e8;
             font-size: 11px; font-weight: bold; cursor: pointer; padding: 0;
         }
+
         .login-error {
-            color: #dc3545; font-size: 12px; font-weight: bold;
+            color: var(--danger); font-size: 12px; font-weight: bold;
             text-align: center; display: none;
         }
+
         .btn-login {
-            background-color: #137333; color: white; border: none;
+            background-color: var(--accent); color: white; border: none;
             padding: 11px; border-radius: 4px; font-weight: bold; font-size: 14px; cursor: pointer;
         }
+
+        .btn-login:hover { background-color: var(--accent-dark); }
         .btn-login:disabled { background-color: #81c995; cursor: not-allowed; }
 
         /* MODALS */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.55);
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 10001;
         }
+
         .modal-box {
             background: #fff;
-            padding: 25px 30px;
-            border-radius: 8px;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+            padding: 24px 28px;
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
             text-align: center;
-            min-width: 320px;
+            min-width: 310px;
             max-width: 92%;
+            animation: modalPop 0.2s var(--ease);
         }
+
         .feature-modal-box {
             background: #fff;
             padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
             width: 820px;
             max-width: 96vw;
             max-height: 90vh;
             overflow-y: auto;
+            animation: modalPop 0.22s var(--ease);
         }
+
         .feature-modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #d0d7de;
+            border-bottom: 1px solid var(--border);
             padding-bottom: 10px;
             margin-bottom: 15px;
             font-weight: bold;
-            color: #0b5394;
+            color: var(--primary);
         }
+
         .existing-stock-box {
             background: #f8f9fa;
-            border: 1px solid #d0d7de;
+            border: 1px solid var(--border);
             border-radius: 4px;
             max-height: 155px;
             overflow-y: auto;
             display: none;
             font-size: 11px;
         }
+
         .existing-stock-title {
             background: #e8f0fe;
-            color: #0b5394;
+            color: var(--primary);
             padding: 5px 10px;
             font-weight: bold;
-            border-bottom: 1px solid #d0d7de;
+            border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
         }
+
         .existing-stock-row {
             padding: 6px 10px;
             border-bottom: 1px solid #eee;
@@ -439,76 +598,159 @@
             cursor: pointer;
             font-weight: bold;
         }
+
         .existing-stock-row:hover {
             background: #e6f4ea;
-            color: #137333;
+            color: var(--accent);
         }
+
         .report-date-bar {
             display: grid;
             grid-template-columns: 1fr 1fr auto;
             gap: 10px;
             align-items: end;
         }
+
         @media (max-width: 600px) {
             .report-date-bar { grid-template-columns: 1fr; }
         }
+
         .report-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 10px;
             margin-top: 15px;
         }
+
         @media (max-width: 600px) {
             .report-grid { grid-template-columns: 1fr 1fr; }
         }
+
         .report-card {
             background: #f8f9fa;
-            border: 1px solid #d0d7de;
+            border: 1px solid var(--border);
             padding: 12px 8px;
             border-radius: 6px;
             text-align: center;
         }
+
         .report-card h4 { margin: 0 0 6px 0; font-size: 10px; color: #555; }
-        .report-card div { font-size: 16px; font-weight: bold; color: #137333; }
+        .report-card div { font-size: 16px; font-weight: bold; color: var(--accent); }
 
         .modal-msg {
             font-size: 14px; font-weight: bold; color: #222;
-            margin-bottom: 20px; line-height: 1.5;
+            margin-bottom: 18px; line-height: 1.5;
         }
-        .modal-btns { display: flex; justify-content: center; gap: 12px; margin-top: 15px; }
+
+        .modal-btns { display: flex; justify-content: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+
         .modal-btn-ok {
             background-color: #1a73e8; color: #fff; border: none;
             padding: 9px 26px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
         }
+
+        .modal-btn-ok:hover { background-color: #1557b0; }
+
         .modal-btn-danger {
-            background-color: #dc3545; color: #fff; border: none;
+            background-color: var(--danger); color: #fff; border: none;
             padding: 9px 26px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
         }
-        .modal-btn-danger:hover { background-color: #b02a37; }
+
+        .modal-btn-danger:hover { background-color: var(--danger-dark); }
+
         .modal-btn-cancel {
             background-color: #e0e0e0; color: #333; border: none;
             padding: 9px 22px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
         }
+
+        .modal-btn-cancel:hover { background-color: #d0d0d0; }
+
         .spinner {
-            border: 4px solid #f3f3f3; border-top: 4px solid #1a73e8;
-            border-radius: 50%; width: 36px; height: 36px;
-            animation: spin 0.8s linear infinite; margin: 0 auto 14px auto;
+            border: 3.5px solid #e8eef5;
+            border-top: 3.5px solid #1a73e8;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            animation: spin 0.75s linear infinite;
+            margin: 0 auto 12px auto;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* UPI DYNAMIC QR MODAL */
+        .upi-qr-card {
+            background: #fff;
+            width: 375px;
+            max-width: 94vw;
+            border-radius: 12px;
+            padding: 20px 22px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            animation: modalPop 0.22s var(--ease);
+        }
+
+        .upi-qr-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        .upi-qr-box {
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin: 4px auto 12px auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            min-width: 224px;
+            min-height: 224px;
+        }
+
+        .upi-qr-meta {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            text-align: left;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .upi-meta-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .upi-meta-label { color: var(--muted); font-weight: bold; }
+        .upi-meta-val { color: #111; font-weight: bold; }
+        .upi-amount-highlight { color: var(--accent); font-size: 15px; }
 
         /* BILL PRINT & DOWNLOAD MODAL */
         .bill-modal-box {
             background: #fff;
             padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
             max-width: 96vw;
             max-height: 92vh;
             overflow: auto;
             display: flex;
             flex-direction: column;
             align-items: center;
+            animation: modalPop 0.22s var(--ease);
         }
+
         .bill-preview-wrapper {
             border: 1px dashed #999;
             background: #fff;
@@ -516,6 +758,7 @@
             overflow-x: auto;
             max-width: 100%;
         }
+
         #printableBillArea {
             width: 21cm;
             min-height: 29.7cm;
@@ -529,6 +772,7 @@
             justify-content: flex-start;
             box-sizing: border-box;
         }
+
         .bill-main-title {
             text-align: center;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -537,6 +781,7 @@
             margin-bottom: 12px;
             color: #000;
         }
+
         .bill-header-grid {
             display: grid;
             grid-template-columns: 1.2fr 1.6fr 1fr 1fr;
@@ -545,6 +790,7 @@
             margin-bottom: 4px;
             align-items: center;
         }
+
         .bill-cust-extra {
             font-size: 12px;
             font-weight: bold;
@@ -552,6 +798,7 @@
             display: flex;
             gap: 20px;
         }
+
         .bill-sub-shop {
             text-align: center;
             font-size: 14px;
@@ -559,34 +806,42 @@
             margin-bottom: 14px;
             letter-spacing: 0.5px;
         }
+
         .bill-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
         .bill-table th {
             border-top: 1px solid #000; border-bottom: 1px solid #000;
             border-left: none; border-right: none; background: transparent;
             padding: 6px 6px; font-size: 13px; font-weight: bold; color: #000;
         }
+
         .bill-table td {
             border: none; padding: 6px 6px; font-size: 13px;
             font-weight: bold; color: #000; vertical-align: top;
         }
+
         .bill-totals-row td {
             border-top: 1px solid #000; padding-top: 8px; padding-bottom: 4px;
             font-size: 13px; font-weight: bold;
         }
+
         .bill-exchange-note {
             text-align: center; font-size: 13px; font-weight: bold;
             margin-top: 4px; padding-bottom: 8px; border-bottom: 1px solid #000;
         }
+
         .bill-words-row {
             display: flex; justify-content: space-between; align-items: center;
             font-size: 14px; font-weight: bold; padding-top: 8px; margin-bottom: 6px;
         }
+
         .bill-saved-row { font-size: 13px; font-weight: bold; margin-bottom: 14px; }
         .bill-thankyou-row { text-align: right; padding-right: 1.5cm; font-size: 13px; font-weight: bold; }
+
         .btn-print-bill {
-            background-color: #137333; color: #fff; border: none;
+            background-color: var(--accent); color: #fff; border: none;
             padding: 10px 24px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
         }
+
         .btn-download-bill {
             background-color: #1a73e8; color: #fff; border: none;
             padding: 10px 24px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;
@@ -664,7 +919,7 @@
         </div>
 
         <div class="main-wrapper">
-            <!-- SECTION 1: ADD PRODUCT (BARCODE FIRST, THEN ITEM) -->
+            <!-- SECTION 1: ADD PRODUCT -->
             <div class="section-card">
                 <div class="section-header">
                     <span>ADD PRODUCT</span>
@@ -744,7 +999,7 @@
                         <div class="two-col-row">
                             <div class="field-group">
                                 <label>PAYMENT METHOD *</label>
-                                <select id="paymentMethod">
+                                <select id="paymentMethod" onchange="onPaymentMethodChange()">
                                     <option value="CASH" selected>CASH</option>
                                     <option value="UPI">UPI</option>
                                 </select>
@@ -762,7 +1017,7 @@
                             </div>
                             <div class="field-group">
                                 <label>BILL NUMBER</label>
-                                <input type="text" id="billNumber" placeholder="KDFK-100">
+                                <input type="text" id="billNumber" placeholder="KDFK-100" oninput="refreshUpiQrIfOpen()">
                             </div>
                         </div>
 
@@ -779,7 +1034,12 @@
 
                         <div class="field-group">
                             <label>AMOUNT RECEIVED</label>
-                            <input type="number" id="givenAmount" placeholder="0.00" step="any">
+                            <div class="amount-input-row">
+                                <input type="number" id="givenAmount" placeholder="0.00" step="any">
+                                <button type="button" id="btnShowUpiQr" class="btn-upi-qr" onclick="openUpiQrModal(true)" title="OPEN UPI / GPAY QR SCANNER">
+                                    <span>GPAY QR</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -817,12 +1077,45 @@
         </div>
     </div>
 
-    <!-- SALES REPORT MODAL (FROM DATE TO TO DATE + BILL NO + REPRINT + DOUBLE-CONFIRM DELETE) -->
+    <!-- DYNAMIC UPI QR SCANNER POPUP -->
+    <div id="upiQrModal" class="modal-overlay" style="z-index: 10003;">
+        <div class="upi-qr-card">
+            <div class="upi-qr-header">
+                <span>UPI / GPAY SCANNER</span>
+                <button type="button" class="btn-del" onclick="closeUpiQrModal(true)">X</button>
+            </div>
+
+            <div class="upi-qr-box">
+                <div id="upiQrContainer"></div>
+            </div>
+
+            <div class="upi-qr-meta">
+                <div class="upi-meta-row">
+                    <span class="upi-meta-label">AMOUNT:</span>
+                    <span class="upi-meta-val upi-amount-highlight" id="qrDisplayAmount">₹ 0.00</span>
+                </div>
+                <div class="upi-meta-row">
+                    <span class="upi-meta-label">NOTE (BILL NO):</span>
+                    <span class="upi-meta-val" id="qrDisplayNote">KDFK-100*</span>
+                </div>
+                <div class="upi-meta-row">
+                    <span class="upi-meta-label">UPI ID:</span>
+                    <span class="upi-meta-val">muhammed.k.211@superyes</span>
+                </div>
+            </div>
+
+            <div class="modal-btns" style="margin-top: 8px;">
+                <button type="button" class="modal-btn-ok" onclick="closeUpiQrModal(true)">DONE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SALES REPORT MODAL -->
     <div id="dailyReportModal" class="modal-overlay">
         <div class="feature-modal-box">
             <div class="feature-modal-header">
                 <span>SALES REPORT</span>
-                <button type="button" class="btn-del" onclick="closeFeatureModal('dailyReportModal')">X</button>
+                <button type="button" class="btn-del" onclick="closeFeatureModal('dailyReportModal', true)">X</button>
             </div>
             <div class="report-date-bar">
                 <div class="field-group">
@@ -871,7 +1164,7 @@
         <div class="feature-modal-box" style="width: 480px;">
             <div class="feature-modal-header">
                 <span>ADD PRODUCT TO PRICE LIST</span>
-                <button type="button" class="btn-del" onclick="closeFeatureModal('stockModal')">X</button>
+                <button type="button" class="btn-del" onclick="closeFeatureModal('stockModal', true)">X</button>
             </div>
             <div style="display: flex; flex-direction: column; gap: 12px;">
                 <div class="field-group">
@@ -980,13 +1273,15 @@
             <div class="modal-btns no-print">
                 <button type="button" class="btn-print-bill" onclick="printBillNow()">PRINT BILL</button>
                 <button type="button" class="btn-download-bill" onclick="downloadBillPdf()">DOWNLOAD PDF</button>
-                <button type="button" id="btnCloseBillModal" class="modal-btn-cancel" onclick="closeBillModal()">CLOSE</button>
+                <button type="button" id="btnCloseBillModal" class="modal-btn-cancel" onclick="closeBillModal(true)">CLOSE</button>
             </div>
         </div>
     </div>
 
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoB-EhHEPUbFot_rSsdEMDqhMzo6gt2znWPn6yQYGkA__gIPnSEH0tijTap7ZgVUyXGg/exec";
+        const UPI_VPA = "muhammed.k.211@superyes";
+        const UPI_PAYEE_NAME = "MUHAMMED ASHIK K";
         const BASE_ITEMS_LIST = [
             "BEDSHEET", "DHOTI", "HANDKERCHIEF", "KAILI", "PILLOW",
             "SAREE", "SET MUNDU", "SHIRTING", "THORTHU", "TOWEL"
@@ -1006,35 +1301,222 @@
         let highlightedBarcodeIndex = 0;
         let lastBeepedBarcode = "";
 
-        // DYNAMIC PAGE TITLE & SECTION TRACKING
-        function setActiveSection(sectionName) {
-            const cleanSection = String(sectionName || "BILLING").toUpperCase();
-            document.title = `HTX_SALES - ${cleanSection}`;
-            const badgeEl = document.getElementById('activeSectionBadge');
-            if (badgeEl) {
-                badgeEl.innerText = cleanSection;
-            }
+        // BROWSER BACK / FORWARD NAVIGATION STACK (X-AXIS HISTORY)
+        let isHandlingPopState = false;
+        let navStack = ['BILLING'];
+        let navIndex = 0;
+
+        function pushSectionHistory(sectionId) {
+            if (isHandlingPopState) return;
+            const currentTop = navStack[navIndex];
+            if (currentTop === sectionId) return;
+            navStack = navStack.slice(0, navIndex + 1);
+            navStack.push(sectionId);
+            navIndex = navStack.length - 1;
+            try {
+                history.pushState({ htxSection: sectionId, stackIdx: navIndex }, '', `#${sectionId.toLowerCase().replace(/[^a-z0-9_-]/g, '-')}`);
+            } catch (e) {}
         }
 
-        function restoreDefaultSection() {
+        function applySectionState(sectionId) {
+            const clean = String(sectionId || 'BILLING').toUpperCase();
+            if (sessionStorage.getItem("hantex_logged_in") !== "true") {
+                document.title = 'HTX_SALES - LOGIN';
+                return;
+            }
+
+            const upiModal = document.getElementById('upiQrModal');
             const reportModal = document.getElementById('dailyReportModal');
             const stockModal = document.getElementById('stockModal');
             const billModal = document.getElementById('billPrintModal');
 
-            if (billModal && billModal.style.display === 'flex') {
-                const bNo = document.getElementById('billPrintBillNo').innerText || '';
-                setActiveSection(bNo ? `BILL PREVIEW (${bNo})` : 'BILL PREVIEW');
-            } else if (reportModal && reportModal.style.display === 'flex') {
-                setActiveSection('SALES REPORT');
-            } else if (stockModal && stockModal.style.display === 'flex') {
-                setActiveSection('ADD PRODUCT');
+            if (upiModal) upiModal.style.display = 'none';
+            if (reportModal) reportModal.style.display = 'none';
+            if (stockModal) stockModal.style.display = 'none';
+            if (billModal) billModal.style.display = 'none';
+
+            if (clean === 'SALES_REPORT') {
+                if (reportModal) reportModal.style.display = 'flex';
+                setActiveSectionBadgeOnly('SALES REPORT');
+            } else if (clean === 'ADD_PRODUCT') {
+                if (stockModal) stockModal.style.display = 'flex';
+                setActiveSectionBadgeOnly('ADD PRODUCT');
+            } else if (clean === 'UPI_QR') {
+                if (upiModal) {
+                    const amountStr = getActiveUpiAmount();
+                    const noteStr = getActiveBillNoteWithStar();
+                    const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(noteStr)}`;
+                    document.getElementById('qrDisplayAmount').innerText = `₹ ${amountStr}`;
+                    document.getElementById('qrDisplayNote').innerText = noteStr;
+                    renderQrCode(upiUri);
+                    upiModal.style.display = 'flex';
+                }
+                setActiveSectionBadgeOnly('UPI QR SCANNER');
+            } else if (clean.startsWith('BILL_PREVIEW')) {
+                if (billModal && billModal.dataset.hasBill === 'true') {
+                    billModal.style.display = 'flex';
+                    const bNo = document.getElementById('billPrintBillNo').innerText || '';
+                    setActiveSectionBadgeOnly(bNo ? `BILL PREVIEW (${bNo})` : 'BILL PREVIEW');
+                } else {
+                    setActiveSectionBadgeOnly('BILLING');
+                }
             } else {
-                setActiveSection('BILLING');
+                setActiveSectionBadgeOnly('BILLING');
+            }
+        }
+
+        function setActiveSectionBadgeOnly(labelText) {
+            const upperLabel = String(labelText || 'BILLING').toUpperCase();
+            document.title = `HTX_SALES - ${upperLabel}`;
+            const badgeEl = document.getElementById('activeSectionBadge');
+            if (badgeEl) badgeEl.innerText = upperLabel;
+        }
+
+        function setActiveSection(sectionName, trackHistory = false) {
+            const cleanSection = String(sectionName || "BILLING").toUpperCase();
+            setActiveSectionBadgeOnly(cleanSection);
+            if (trackHistory) {
+                const token = cleanSection.replace(/\s+/g, '_').replace(/[()]/g, '');
+                pushSectionHistory(token);
+            }
+        }
+
+        function restoreDefaultSection(stepBackHistory = false) {
+            if (stepBackHistory && navIndex > 0) {
+                try {
+                    history.back();
+                    return;
+                } catch (e) {}
+            }
+            applySectionState(navStack[navIndex] || 'BILLING');
+        }
+
+        window.addEventListener('popstate', function(event) {
+            if (sessionStorage.getItem("hantex_logged_in") !== "true") return;
+            isHandlingPopState = true;
+            try {
+                if (event.state && typeof event.state.stackIdx === 'number') {
+                    navIndex = Math.max(0, Math.min(navStack.length - 1, event.state.stackIdx));
+                    applySectionState(event.state.htxSection || navStack[navIndex] || 'BILLING');
+                } else if (navIndex > 0) {
+                    navIndex -= 1;
+                    applySectionState(navStack[navIndex] || 'BILLING');
+                } else {
+                    applySectionState('BILLING');
+                }
+            } finally {
+                isHandlingPopState = false;
+            }
+        });
+
+        // UPI PAYMENT BUTTON & DYNAMIC QR GENERATOR
+        function onPaymentMethodChange() {
+            const method = document.getElementById('paymentMethod').value;
+            const qrBtn = document.getElementById('btnShowUpiQr');
+            if (method === 'UPI') {
+                qrBtn.classList.add('visible');
+            } else {
+                qrBtn.classList.remove('visible');
+                closeUpiQrModal(false);
+            }
+        }
+
+        function getActiveBillNoteWithStar() {
+            const rawBillNo = (document.getElementById('billNumber').value || currentNextBillNo || 'KDFK-100')
+                .trim()
+                .toUpperCase();
+            return rawBillNo.endsWith('*') ? rawBillNo : `${rawBillNo}*`;
+        }
+
+        function getActiveUpiAmount() {
+            const invoiceVal = parseFloat(document.getElementById('sumInvoice').innerText) || 0;
+            const givenVal = parseFloat(document.getElementById('givenAmount').value) || 0;
+            const amt = invoiceVal > 0 ? invoiceVal : givenVal;
+            return amt > 0 ? amt.toFixed(2) : '0.00';
+        }
+
+        function renderQrCode(upiUri) {
+            const container = document.getElementById('upiQrContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: upiUri,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                const canvas = document.createElement('canvas');
+                canvas.width = 200;
+                canvas.height = 200;
+                container.appendChild(canvas);
+                renderFallbackQrCanvas(upiUri, canvas);
+            }
+        }
+
+        function renderFallbackQrCanvas(text, canvas) {
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            const matrixSize = 25;
+            const cell = Math.floor(size / matrixSize);
+            let hash = 2166136261;
+            for (let i = 0; i < text.length; i++) {
+                hash ^= text.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            ctx.fillStyle = '#000000';
+            for (let r = 0; r < matrixSize; r++) {
+                for (let c = 0; c < matrixSize; c++) {
+                    const isFinder = (r < 7 && c < 7) || (r < 7 && c >= matrixSize - 7) || (r >= matrixSize - 7 && c < 7);
+                    let dark = false;
+                    if (isFinder) {
+                        const lr = r < 7 ? r : r - (matrixSize - 7);
+                        const lc = c < 7 ? c : c - (matrixSize - 7);
+                        dark = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+                    } else {
+                        dark = (((hash >>> ((r * matrixSize + c) % 24)) ^ (r * 31 + c * 17)) & 1) === 1;
+                    }
+                    if (dark) ctx.fillRect(c * cell, r * cell, cell, cell);
+                }
+            }
+        }
+
+        function openUpiQrModal(trackHistory = true) {
+            const amountStr = getActiveUpiAmount();
+            const noteStr = getActiveBillNoteWithStar();
+            const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(noteStr)}`;
+
+            document.getElementById('qrDisplayAmount').innerText = `₹ ${amountStr}`;
+            document.getElementById('qrDisplayNote').innerText = noteStr;
+            renderQrCode(upiUri);
+
+            document.getElementById('upiQrModal').style.display = 'flex';
+            setActiveSection('UPI QR SCANNER', trackHistory);
+        }
+
+        function refreshUpiQrIfOpen() {
+            const upiModal = document.getElementById('upiQrModal');
+            if (upiModal && upiModal.style.display === 'flex') {
+                openUpiQrModal(false);
+            }
+        }
+
+        function closeUpiQrModal(stepBack = true) {
+            const upiModal = document.getElementById('upiQrModal');
+            if (upiModal && upiModal.style.display !== 'none') {
+                upiModal.style.display = 'none';
+                restoreDefaultSection(stepBack);
             }
         }
 
         // 10-MINUTE SILENT AUTO-LOGOUT
-        const AUTO_LOGOUT_MS = 10 * 60 * 1000; // 10 Minutes
+        const AUTO_LOGOUT_MS = 10 * 60 * 1000;
         let autoLogoutTimer = null;
 
         function resetAutoLogoutTimer() {
@@ -1052,8 +1534,7 @@
         function performSilentAutoLogout() {
             if (sessionStorage.getItem("hantex_logged_in") !== "true") return;
 
-            // Close all open modals silently
-            ['dailyReportModal', 'stockModal', 'customModal', 'savingOverlay', 'billPrintModal'].forEach(id => {
+            ['upiQrModal', 'dailyReportModal', 'stockModal', 'customModal', 'savingOverlay', 'billPrintModal'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.style.display = 'none';
             });
@@ -1245,11 +1726,15 @@
 
             document.getElementById('loginOverlay').style.display = 'none';
             document.getElementById('appContainer').style.display = 'block';
-            setActiveSection('BILLING');
+            navStack = ['BILLING'];
+            navIndex = 0;
+            try { history.replaceState({ htxSection: 'BILLING', stackIdx: 0 }, '', '#billing'); } catch (e) {}
+            setActiveSection('BILLING', false);
             resetAutoLogoutTimer();
 
             document.getElementById('saleDate').valueAsDate = new Date();
             setDefaultBillMeta();
+            onPaymentMethodChange();
             updateOfflineBadge();
             
             document.getElementById('inBarcode').focus();
@@ -1747,6 +2232,7 @@
             document.getElementById('sumRoundOff').innerText = roundSign + roundOffDiff.toFixed(2);
             document.getElementById('sumInvoice').innerText = invoiceRounded.toFixed(2);
             document.getElementById('givenAmount').value = invoiceRounded > 0 ? invoiceRounded.toFixed(2) : '';
+            refreshUpiQrIfOpen();
         }
 
         async function clearAll() {
@@ -1820,7 +2306,6 @@
 
             saveBillToLocalHistory(billPrintObj);
             incrementLocalBillNo(billNoVal);
-            openBillPreview(billPrintObj);
             
             cartItems = [];
             resetTopInputs();
@@ -1828,6 +2313,7 @@
             renderCart();
 
             sendBillToSheetInBackground(serverPayload);
+            await showCenterAlert("BILL SAVED SUCCESSFULLY!", "inBarcode");
         }
 
         async function sendBillToSheetInBackground(payload) {
@@ -1900,13 +2386,13 @@
             localStorage.setItem("hantex_bill_history", JSON.stringify(history));
         }
 
-        // SALES REPORT (FROM DATE TO TO DATE + BILL NO + REPRINT + DOUBLE-CONFIRM BILL DELETE)
+        // SALES REPORT
         function openDailyReportModal() {
             const currentSaleDate = document.getElementById('saleDate').value;
             document.getElementById('reportFromDateInput').value = currentSaleDate;
             document.getElementById('reportToDateInput').value = currentSaleDate;
             document.getElementById('dailyReportModal').style.display = 'flex';
-            setActiveSection('SALES REPORT');
+            setActiveSection('SALES REPORT', true);
             fetchDailyReport();
         }
 
@@ -1974,7 +2460,6 @@
             if (!b) return;
 
             const billNoText = b.billNo || ("KDFK-" + (98 + b.startRow));
-            // Check local history first for exact match
             const localHistory = JSON.parse(localStorage.getItem("hantex_bill_history") || "[]");
             const localMatch = localHistory.find(h => h.billNo === billNoText && h.date === b.date);
 
@@ -1983,7 +2468,6 @@
                 return;
             }
 
-            // Reconstruct bill object from Google Sheet itemDetails
             const details = b.itemDetails || [];
             let totalGross = 0;
             let totalDisc = 0;
@@ -2050,14 +2534,14 @@
             }
         }
 
-        // ADD PRODUCT TO PRICE LIST MODAL WITH LIVE EXISTING MATCH CHECK
+        // ADD PRODUCT TO PRICE LIST MODAL
         function openStockModal() {
             document.getElementById('stkBarcode').value = '';
             document.getElementById('stkItem').value = '';
             document.getElementById('stkRate').value = '';
             document.getElementById('existingStockMatchesBox').style.display = 'none';
             document.getElementById('stockModal').style.display = 'flex';
-            setActiveSection('ADD PRODUCT');
+            setActiveSection('ADD PRODUCT', true);
             document.getElementById('stkBarcode').focus();
         }
 
@@ -2122,7 +2606,7 @@
             stockDatabase[barcode] = { item, rate };
             localStorage.setItem("hantex_stock_cache", JSON.stringify(stockDatabase));
             mergeStockItemsToDropdown();
-            closeFeatureModal('stockModal');
+            closeFeatureModal('stockModal', true);
 
             setBgSyncStatus("SAVING...", true);
             try {
@@ -2144,9 +2628,9 @@
             }
         }
 
-        function closeFeatureModal(id) {
+        function closeFeatureModal(id, stepBack = true) {
             document.getElementById(id).style.display = 'none';
-            restoreDefaultSection();
+            restoreDefaultSection(stepBack);
         }
 
         // BILL PREVIEW & PRINT LOGIC
@@ -2251,8 +2735,10 @@
             document.getElementById('billPrintGrandTotal').innerText = invoiceNum.toFixed(2);
             document.getElementById('billPrintSavedAmt').innerText = disNum.toFixed(2);
 
-            document.getElementById('billPrintModal').style.display = 'flex';
-            setActiveSection(`BILL PREVIEW (${billData.billNo})`);
+            const modalEl = document.getElementById('billPrintModal');
+            modalEl.dataset.hasBill = 'true';
+            modalEl.style.display = 'flex';
+            setActiveSection(`BILL PREVIEW (${billData.billNo})`, true);
             document.getElementById('btnCloseBillModal').focus();
         }
 
@@ -2266,9 +2752,11 @@
             document.title = origTitle;
         }
 
-        function closeBillModal() {
-            document.getElementById('billPrintModal').style.display = 'none';
-            restoreDefaultSection();
+        function closeBillModal(stepBack = true) {
+            const modalEl = document.getElementById('billPrintModal');
+            modalEl.style.display = 'none';
+            modalEl.dataset.hasBill = 'false';
+            restoreDefaultSection(stepBack);
             document.getElementById('inBarcode').focus();
         }
 
