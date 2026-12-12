@@ -239,15 +239,10 @@
             font-weight: bold;
             cursor: pointer;
             white-space: nowrap;
-            display: none;
+            display: inline-flex;
             align-items: center;
             gap: 5px;
             box-shadow: 0 2px 6px rgba(26, 115, 232, 0.25);
-        }
-
-        .btn-upi-qr.visible {
-            display: inline-flex;
-            animation: modalPop 0.2s var(--ease);
         }
 
         .btn-upi-qr:hover {
@@ -678,63 +673,188 @@
         /* UPI DYNAMIC QR MODAL */
         .upi-qr-card {
             background: #fff;
-            width: 375px;
+            width: 390px;
             max-width: 94vw;
-            border-radius: 12px;
-            padding: 20px 22px;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28);
             text-align: center;
+            text-transform: none;
             animation: modalPop 0.22s var(--ease);
         }
 
-        .upi-qr-header {
+        .upi-top-banner {
+            background: #0f2336;
+            color: #fff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .upi-avatar-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #fff;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .upi-payee-title {
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .upi-verified-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #1d9bf0;
+            color: #fff;
+            font-size: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upi-payee-vpa {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .upi-body-pad {
+            padding: 16px 18px 20px 18px;
+        }
+
+        .upi-action-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
+        }
+
+        .upi-back-pill {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
             font-weight: bold;
-            color: var(--primary);
-            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .upi-back-pill:hover {
+            background: #e2e8f0;
+        }
+
+        .upi-expiry-banner {
+            background: #fef9e7;
+            border: 1px solid #f7dc6f;
+            color: #7d6608;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 14px;
+        }
+
+        .upi-payable-label {
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 0.8px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .upi-payable-amount {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 3px 0;
+        }
+
+        .upi-note-line {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 12px;
         }
 
         .upi-qr-box {
             background: #fff;
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px;
             display: inline-flex;
             justify-content: center;
             align-items: center;
-            margin: 4px auto 12px auto;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-            min-width: 224px;
-            min-height: 224px;
+            margin: 0 auto 12px auto;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+            min-width: 238px;
+            min-height: 238px;
         }
 
-        .upi-qr-meta {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
+        .upi-apps-caption {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 14px;
+        }
+
+        .upi-dual-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .upi-btn-download {
+            background: #fff;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
             padding: 10px 12px;
             font-size: 12px;
-            text-align: left;
-            margin-bottom: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
+            font-weight: bold;
+            cursor: pointer;
         }
 
-        .upi-meta-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
+        .upi-btn-download:hover {
+            background: #f8fafc;
         }
 
-        .upi-meta-label { color: var(--muted); font-weight: bold; }
-        .upi-meta-val { color: #111; font-weight: bold; }
-        .upi-amount-highlight { color: var(--accent); font-size: 15px; }
+        .upi-btn-share {
+            background: #148f4d;
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .upi-btn-share:hover {
+            background: #10733e;
+        }
+
+        .upi-footer-note {
+            font-size: 11px;
+            color: #64748b;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 10px;
+        }
 
         /* BILL PRINT & DOWNLOAD MODAL */
         .bill-modal-box {
@@ -1080,32 +1200,42 @@
     <!-- DYNAMIC UPI QR SCANNER POPUP -->
     <div id="upiQrModal" class="modal-overlay" style="z-index: 10003;">
         <div class="upi-qr-card">
-            <div class="upi-qr-header">
-                <span>UPI / GPAY SCANNER</span>
-                <button type="button" class="btn-del" onclick="closeUpiQrModal(true)">X</button>
-            </div>
-
-            <div class="upi-qr-box">
-                <div id="upiQrContainer"></div>
-            </div>
-
-            <div class="upi-qr-meta">
-                <div class="upi-meta-row">
-                    <span class="upi-meta-label">AMOUNT:</span>
-                    <span class="upi-meta-val upi-amount-highlight" id="qrDisplayAmount">₹ 0.00</span>
-                </div>
-                <div class="upi-meta-row">
-                    <span class="upi-meta-label">NOTE (BILL NO):</span>
-                    <span class="upi-meta-val" id="qrDisplayNote">KDFK-100*</span>
-                </div>
-                <div class="upi-meta-row">
-                    <span class="upi-meta-label">UPI ID:</span>
-                    <span class="upi-meta-val">muhammed.k.211@superyes</span>
+            <div class="upi-top-banner">
+                <div class="upi-avatar-badge">MK</div>
+                <div>
+                    <div class="upi-payee-title">
+                        <span>Muhammed Ashik K</span>
+                        <span class="upi-verified-dot">✓</span>
+                    </div>
+                    <div class="upi-payee-vpa">muhammed-256@ptyes</div>
                 </div>
             </div>
 
-            <div class="modal-btns" style="margin-top: 8px;">
-                <button type="button" class="modal-btn-ok" onclick="closeUpiQrModal(true)">DONE</button>
+            <div class="upi-body-pad">
+                <div class="upi-action-bar">
+                    <button type="button" class="upi-back-pill" onclick="closeUpiQrModal(true)">← Back</button>
+                </div>
+
+                <div class="upi-expiry-banner" id="qrExpiryWarning">
+                    ⏱ Warning: QR refreshes in <span id="qrCountdownText">01:00</span>
+                </div>
+
+                <div class="upi-payable-label">AMOUNT PAYABLE</div>
+                <div class="upi-payable-amount" id="qrDisplayAmount">₹0.00</div>
+                <div class="upi-note-line" id="qrDisplayNote">Note: KDFK-100*</div>
+
+                <div class="upi-qr-box">
+                    <div id="upiQrContainer"></div>
+                </div>
+
+                <div class="upi-apps-caption">Scan using GPay, PhonePe, Paytm or any UPI App</div>
+
+                <div class="upi-dual-btns">
+                    <button type="button" class="upi-btn-download" onclick="downloadQrImage()">↓ Download QR</button>
+                    <button type="button" class="upi-btn-share" onclick="shareUpiPaymentLink()">Share Link</button>
+                </div>
+
+                <div class="upi-footer-note">🔒 100% Offline &amp; Secure Dynamic UPI QR</div>
             </div>
         </div>
     </div>
@@ -1280,7 +1410,7 @@
 
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoB-EhHEPUbFot_rSsdEMDqhMzo6gt2znWPn6yQYGkA__gIPnSEH0tijTap7ZgVUyXGg/exec";
-        const UPI_VPA = "muhammed.k.211@superyes";
+        const UPI_VPA = "muhammed-256@ptyes";
         const UPI_PAYEE_NAME = "MUHAMMED ASHIK K";
         const BASE_ITEMS_LIST = [
             "BEDSHEET", "DHOTI", "HANDKERCHIEF", "KAILI", "PILLOW",
@@ -1345,7 +1475,7 @@
                 if (upiModal) {
                     const amountStr = getActiveUpiAmount();
                     const noteStr = getActiveBillNoteWithStar();
-                    const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(noteStr)}`;
+                    const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&tn=${encodeURIComponent(noteStr)}&am=${encodeURIComponent(amountStr)}&cu=INR`;
                     document.getElementById('qrDisplayAmount').innerText = `₹ ${amountStr}`;
                     document.getElementById('qrDisplayNote').innerText = noteStr;
                     renderQrCode(upiUri);
@@ -1410,15 +1540,12 @@
         });
 
         // UPI PAYMENT BUTTON & DYNAMIC QR GENERATOR
+        let qrCountdownInterval = null;
+        let qrRemainingSeconds = 60;
+
         function onPaymentMethodChange() {
-            const method = document.getElementById('paymentMethod').value;
             const qrBtn = document.getElementById('btnShowUpiQr');
-            if (method === 'UPI') {
-                qrBtn.classList.add('visible');
-            } else {
-                qrBtn.classList.remove('visible');
-                closeUpiQrModal(false);
-            }
+            if (qrBtn) qrBtn.style.display = 'inline-flex';
         }
 
         function getActiveBillNoteWithStar() {
@@ -1432,7 +1559,8 @@
             const invoiceVal = parseFloat(document.getElementById('sumInvoice').innerText) || 0;
             const givenVal = parseFloat(document.getElementById('givenAmount').value) || 0;
             const amt = invoiceVal > 0 ? invoiceVal : givenVal;
-            return amt > 0 ? amt.toFixed(2) : '0.00';
+            if (amt <= 0) return '0';
+            return Number.isInteger(amt) ? String(amt) : amt.toFixed(2);
         }
 
         function renderQrCode(upiUri) {
@@ -1443,11 +1571,11 @@
             if (typeof QRCode !== 'undefined') {
                 new QRCode(container, {
                     text: upiUri,
-                    width: 200,
-                    height: 200,
+                    width: 210,
+                    height: 210,
                     colorDark: "#000000",
                     colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.M
+                    correctLevel: QRCode.CorrectLevel.H
                 });
             } else {
                 const canvas = document.createElement('canvas');
@@ -1487,14 +1615,51 @@
             }
         }
 
-        function openUpiQrModal(trackHistory = true) {
+        function startQrTimer(resetSeconds = true) {
+            if (resetSeconds) qrRemainingSeconds = 60;
+            const updateLabel = () => {
+                const mins = String(Math.floor(qrRemainingSeconds / 60)).padStart(2, '0');
+                const secs = String(qrRemainingSeconds % 60).padStart(2, '0');
+                const el = document.getElementById('qrCountdownText');
+                if (el) el.innerText = `${mins}:${secs}`;
+            };
+            updateLabel();
+            if (qrCountdownInterval) clearInterval(qrCountdownInterval);
+            qrCountdownInterval = setInterval(() => {
+                qrRemainingSeconds -= 1;
+                if (qrRemainingSeconds <= 0) {
+                    qrRemainingSeconds = 60;
+                    const amountStr = getActiveUpiAmount();
+                    const noteStr = getActiveBillNoteWithStar();
+                    const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&tn=${encodeURIComponent(noteStr)}&am=${encodeURIComponent(amountStr)}&cu=INR`;
+                    renderQrCode(upiUri);
+                }
+                updateLabel();
+            }, 1000);
+        }
+
+        function stopQrTimer() {
+            if (qrCountdownInterval) {
+                clearInterval(qrCountdownInterval);
+                qrCountdownInterval = null;
+            }
+        }
+
+        function buildCurrentUpiUri() {
             const amountStr = getActiveUpiAmount();
             const noteStr = getActiveBillNoteWithStar();
-            const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(noteStr)}`;
+            return `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&tn=${encodeURIComponent(noteStr)}&am=${encodeURIComponent(amountStr)}&cu=INR`;
+        }
 
-            document.getElementById('qrDisplayAmount').innerText = `₹ ${amountStr}`;
-            document.getElementById('qrDisplayNote').innerText = noteStr;
+        function openUpiQrModal(trackHistory = true) {
+            const amountNum = parseFloat(getActiveUpiAmount()) || 0;
+            const noteStr = getActiveBillNoteWithStar();
+            const upiUri = buildCurrentUpiUri();
+
+            document.getElementById('qrDisplayAmount').innerText = `₹${amountNum.toFixed(2)}`;
+            document.getElementById('qrDisplayNote').innerText = `Note: ${noteStr}`;
             renderQrCode(upiUri);
+            startQrTimer(true);
 
             document.getElementById('upiQrModal').style.display = 'flex';
             setActiveSection('UPI QR SCANNER', trackHistory);
@@ -1503,16 +1668,75 @@
         function refreshUpiQrIfOpen() {
             const upiModal = document.getElementById('upiQrModal');
             if (upiModal && upiModal.style.display === 'flex') {
-                openUpiQrModal(false);
+                const amountNum = parseFloat(getActiveUpiAmount()) || 0;
+                const noteStr = getActiveBillNoteWithStar();
+                document.getElementById('qrDisplayAmount').innerText = `₹${amountNum.toFixed(2)}`;
+                document.getElementById('qrDisplayNote').innerText = `Note: ${noteStr}`;
+                renderQrCode(buildCurrentUpiUri());
             }
         }
 
         function closeUpiQrModal(stepBack = true) {
+            stopQrTimer();
             const upiModal = document.getElementById('upiQrModal');
             if (upiModal && upiModal.style.display !== 'none') {
                 upiModal.style.display = 'none';
                 restoreDefaultSection(stepBack);
             }
+        }
+
+        function downloadQrImage() {
+            const container = document.getElementById('upiQrContainer');
+            const noteStr = getActiveBillNoteWithStar().replace(/[^A-Za-z0-9_-]/g, '_');
+            const canvas = container ? container.querySelector('canvas') : null;
+            const img = container ? container.querySelector('img') : null;
+            let dataUrl = '';
+
+            if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+            if (!dataUrl) return;
+
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = `UPI_QR_${noteStr}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function shareUpiPaymentLink() {
+            const upiUri = buildCurrentUpiUri();
+            const amountNum = parseFloat(getActiveUpiAmount()) || 0;
+            const noteStr = getActiveBillNoteWithStar();
+            const shareText = `Pay ₹${amountNum.toFixed(2)} to ${UPI_PAYEE_NAME} (${UPI_VPA}) | Note: ${noteStr}
+${upiUri}`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: `UPI QR - ${noteStr}`,
+                        text: shareText,
+                        url: upiUri
+                    });
+                    return;
+                } catch (e) {}
+            }
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(upiUri);
+                    await showCenterAlert(`UPI LINK COPIED!
+
+${noteStr}`);
+                    return;
+                }
+            } catch (e) {}
+
+            await showCenterAlert(`UPI LINK:
+${upiUri}`);
         }
 
         // 10-MINUTE SILENT AUTO-LOGOUT
