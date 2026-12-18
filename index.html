@@ -1299,11 +1299,11 @@
             <div style="display: flex; flex-direction: column; gap: 12px;">
                 <div class="field-group">
                     <label>BARCODE *</label>
-                    <input type="text" id="stkBarcode" placeholder="SCAN OR ENTER BARCODE" autocomplete="off" oninput="checkExistingStockForModal()">
+                    <input type="text" id="stkBarcode" placeholder="SCAN OR ENTER BARCODE" autocomplete="off" oninput="checkExistingStockForModal()" onkeydown="handleEnterNav(event, 'stkItem')">
                 </div>
                 <div class="field-group">
                     <label>ITEM NAME *</label>
-                    <input type="text" id="stkItem" list="stockItemsDatalist" placeholder="SELECT OR TYPE ITEM NAME" autocomplete="off" oninput="checkExistingStockForModal()">
+                    <input type="text" id="stkItem" list="stockItemsDatalist" placeholder="SELECT OR TYPE ITEM NAME" autocomplete="off" oninput="checkExistingStockForModal()" onkeydown="handleEnterNav(event, 'stkRate')">
                     <datalist id="stockItemsDatalist">
                         <option value="BEDSHEET"><option value="DHOTHI"><option value="HANDKERCHIEF">
                         <option value="KAILI"><option value="PILLOW"><option value="SAREE">
@@ -1312,7 +1312,7 @@
                 </div>
                 <div class="field-group">
                     <label>SALE RATE *</label>
-                    <input type="number" id="stkRate" placeholder="0.00" step="any">
+                    <input type="number" id="stkRate" placeholder="0.00" step="any" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewStockToSheet();}">
                 </div>
 
                 <div id="existingStockMatchesBox" class="existing-stock-box">
@@ -1413,11 +1413,11 @@
         const UPI_VPA = "muhammed.k.211@superyes";
         const UPI_PAYEE_NAME = "MUHAMMED ASHIK K";
         const BASE_ITEMS_LIST = [
-            "BEDSHEET", "DHOTI", "HANDKERCHIEF", "KAILI", "PILLOW",
+            "BEDSHEET", "DHOTHI", "HANDKERCHIEF", "KAILI", "PILLOW",
             "SAREE", "SET MUNDU", "SHIRTING", "THORTHU", "TOWEL"
         ];
 
-        let ITEMS_LIST = [...BASE_ITEMS_LIST];
+        let ITEMS_LIST = [];
         let stockDatabase = {};
         let BARCODES_LIST = [];
         let currentNextBillNo = "KDFK-100";
@@ -2008,9 +2008,9 @@ ${upiUri}`);
         }
 
         function mergeStockItemsToDropdown() {
-            const set = new Set(BASE_ITEMS_LIST);
+            const set = new Set();
             Object.values(stockDatabase).forEach(s => {
-                if (s.item) set.add(s.item.toUpperCase());
+                if (s.item) set.add(s.item.toUpperCase().trim());
             });
             ITEMS_LIST = Array.from(set).sort();
             filteredItems = [...ITEMS_LIST];
@@ -2775,23 +2775,31 @@ ${upiUri}`);
             const box = document.getElementById('existingStockMatchesBox');
             const listEl = document.getElementById('existingStockMatchesList');
             const headerEl = document.getElementById('existingStockMatchesHeader');
+            const activeId = document.activeElement ? document.activeElement.id : '';
 
             if (!codeQuery && !itemQuery) {
                 box.style.display = 'none';
                 return;
             }
 
-            if (codeQuery && stockDatabase[codeQuery] && document.activeElement.id === 'stkBarcode') {
+            if (codeQuery && stockDatabase[codeQuery] && activeId === 'stkBarcode') {
                 document.getElementById('stkItem').value = stockDatabase[codeQuery].item;
                 document.getElementById('stkRate').value = stockDatabase[codeQuery].rate;
             }
 
             const matches = [];
             Object.entries(stockDatabase).forEach(([bCode, info]) => {
-                const matchBarcode = codeQuery && bCode.includes(codeQuery);
-                const matchItem = itemQuery && info.item.includes(itemQuery);
-                if (matchBarcode || matchItem) {
-                    matches.push({ barcode: bCode, item: info.item, rate: info.rate });
+                const infoItem = (info.item || '').toUpperCase();
+                if (activeId === 'stkItem') {
+                    if (itemQuery && infoItem.includes(itemQuery)) {
+                        matches.push({ barcode: bCode, item: infoItem, rate: info.rate });
+                    }
+                } else {
+                    const matchBarcode = codeQuery && bCode.toUpperCase().includes(codeQuery);
+                    const matchItem = itemQuery && infoItem.includes(itemQuery);
+                    if (matchBarcode || matchItem) {
+                        matches.push({ barcode: bCode, item: infoItem, rate: info.rate });
+                    }
                 }
             });
 
@@ -2802,7 +2810,7 @@ ${upiUri}`);
 
             headerEl.innerText = `ALREADY IN STOCK LIST (${matches.length} FOUND) - CLICK TO EDIT:`;
             listEl.innerHTML = '';
-            matches.slice(0, 40).forEach(m => {
+            matches.slice(0, 100).forEach(m => {
                 const row = document.createElement('div');
                 row.className = 'existing-stock-row';
                 row.innerHTML = `<span>${m.barcode} — ${m.item}</span><span style="color:#137333;">₹${m.rate}</span>`;
@@ -2830,7 +2838,11 @@ ${upiUri}`);
             stockDatabase[barcode] = { item, rate };
             localStorage.setItem("hantex_stock_cache", JSON.stringify(stockDatabase));
             mergeStockItemsToDropdown();
-            closeFeatureModal('stockModal', true);
+            document.getElementById('stkBarcode').value = '';
+            document.getElementById('stkItem').value = '';
+            document.getElementById('stkRate').value = '';
+            document.getElementById('existingStockMatchesBox').style.display = 'none';
+            document.getElementById('stkBarcode').focus();
 
             setBgSyncStatus("SAVING...", true);
             try {
